@@ -16,7 +16,7 @@ export default function NoteAccessTypeIndicator({ type }) {
     return (
         <span className={`note-type-label note-type-label--${type}`} title={label.text}>
             <UiIcon icon={label.icon} />
-            <span>{label.text}</span>
+            <span className='note-type-label__text'>{label.text}</span>
         </span>
     )
 }

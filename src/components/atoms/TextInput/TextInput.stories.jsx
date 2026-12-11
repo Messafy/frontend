@@ -21,3 +21,7 @@ export const WithIcon = {
 }
 export const ErrorState = { args: { error: new Error('Invalid value'), defaultValue: 'wrong' } }
 export const Disabled = { args: { disabled: true } }
+export const Email = {
+  args: { type: 'email', placeholder: 'you@example.com', autoComplete: 'email', children: <UiIcon icon={IoMailOutline} /> },
+}
+export const Password = { args: { type: 'password', placeholder: '••••••••', autoComplete: 'current-password' } }

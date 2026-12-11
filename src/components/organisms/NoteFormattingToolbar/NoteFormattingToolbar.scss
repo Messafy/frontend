@@ -2,40 +2,130 @@
 
 .note-editor-toolbar {
     display: flex;
-    flex-wrap: nowrap;
+    flex-shrink: 0;
     align-items: center;
-    justify-content: space-between;
-    gap: $spacing-16;
+    gap: 2px;
     min-width: 0;
-    padding: $spacing-8 $spacing-24;
-    background-color: $color-editor-header;
+    height: 40px;
+    padding: 0 $spacing-12;
     border-bottom: 1px solid $color-border;
 
     &__group {
         display: flex;
+        flex-shrink: 0;
         align-items: center;
-        flex: 0 1 auto;
-        gap: $spacing-4;
-        min-width: 0;
-        overflow-x: auto;
-        @include scrollbar-none;
+        gap: 2px;
     }
 
-    &__actions {
-        display: flex;
-        align-items: center;
-        flex: 0 1 auto;
-        gap: $spacing-8;
-        min-width: 0;
-        margin-left: auto;
+    &__separator {
+        flex-shrink: 0;
+        width: 1px;
+        height: $spacing-16;
+        margin: 0 6px;
+        background-color: $color-border;
+    }
 
-        .text {
-            @include ellipsis;
-            flex: 0 1 auto;
+    &__action.button--icon {
+        width: $spacing-28;
+        height: $spacing-28;
+        color: $color-text-muted;
+
+        &[aria-pressed='true'] {
+            background-color: $color-ghost-hover;
+            color: $color-text-primary;
         }
 
-        .button--save {
-            flex-shrink: 0;
+        @media (pointer: coarse) {
+            width: $spacing-36;
+            height: $spacing-36;
+        }
+    }
+
+    &__block {
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    &__block-button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: $spacing-28;
+        padding: 0 $spacing-8;
+        border: 0;
+        border-radius: $radius-md;
+        background: none;
+        color: $color-text-secondary;
+        font: inherit;
+        font-size: $font-size-xs;
+        white-space: nowrap;
+        cursor: pointer;
+        @include control-transition;
+        @include icon-size(14px);
+
+        .icon {
+            color: $color-text-muted;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                background-color: $color-ghost-hover;
+            }
+        }
+
+        &[aria-expanded='true'] {
+            background-color: $color-ghost-hover;
+        }
+
+        &:focus-visible {
+            outline: 0;
+            @include focus-ring(rgba($zinc-50, 0.25));
+        }
+
+        @media (pointer: coarse) {
+            height: $spacing-36;
+        }
+    }
+
+    &__block-chevron.icon {
+        width: 12px;
+        height: 12px;
+        color: $zinc-500;
+    }
+
+    &__menu-option--heading1 .popover-menu__label {
+        font-size: 15px;
+        font-weight: $font-weight-semibold;
+    }
+
+    &__menu-option--heading2 .popover-menu__label {
+        font-size: 14px;
+        font-weight: $font-weight-semibold;
+    }
+
+    &__menu-option--heading3 .popover-menu__label {
+        font-weight: $font-weight-semibold;
+    }
+
+    @media (max-width: 768px) {
+        order: 3;
+        height: auto;
+        min-height: 48px;
+        padding: $spacing-4 $spacing-8 calc(#{$spacing-4} + env(safe-area-inset-bottom));
+        overflow-x: auto;
+        border-top: 1px solid $color-border;
+        border-bottom: 0;
+        @include scrollbar-none;
+
+        &__menu.popover {
+            position: fixed;
+            top: auto;
+            bottom: calc(56px + env(safe-area-inset-bottom));
+            left: $spacing-8;
+
+            &::before {
+                display: none;
+            }
         }
     }
 }

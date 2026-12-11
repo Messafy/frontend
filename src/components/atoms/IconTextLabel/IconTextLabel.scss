@@ -18,8 +18,32 @@
         color $duration-base ease,
         box-shadow $duration-base ease;
 
-    &:hover {
+    .text {
+        @include ellipsis;
+        min-width: 0;
+    }
+
+    &__trailing {
+        flex-shrink: 0;
+        margin-left: auto;
+        color: $zinc-500;
+        font-size: $font-size-xs;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &:focus-visible {
         background-color: $color-ghost-hover;
+        @include focus-ring(rgba($zinc-50, 0.25));
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            background-color: $color-ghost-hover;
+        }
+    }
+
+    @media (pointer: coarse) {
+        min-height: 44px;
     }
 
     &--active {

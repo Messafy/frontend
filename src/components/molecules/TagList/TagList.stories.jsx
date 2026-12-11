@@ -21,3 +21,7 @@ export default meta
 export const Default = {}
 export const ShowingThree = { args: { maxLength: 3 } }
 export const AllVisible = { args: { maxLength: 10 } }
+export const NarrowCard = {
+  args: { maxLength: 10 },
+  decorators: [(Story) => <div style={{ width: 220 }}><Story /></div>],
+}

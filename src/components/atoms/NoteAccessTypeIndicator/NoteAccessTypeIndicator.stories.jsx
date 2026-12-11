@@ -23,3 +23,12 @@ export const AllTypes = {
     </div>
   ),
 }
+export const IconOnly = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 12, width: 240, containerType: 'inline-size' }}>
+      {['private', 'sent', 'inbox', 'shared'].map((type) => (
+        <NoteAccessTypeIndicator key={type} type={type} />
+      ))}
+    </div>
+  ),
+}

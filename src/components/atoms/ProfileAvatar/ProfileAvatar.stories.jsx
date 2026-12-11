@@ -11,3 +11,4 @@ export default meta
 
 export const WithInitial = {}
 export const Empty = { args: { initial: null } }
+export const WithLabel = { args: { initial: 'A', label: 'ana@messafy.app' } }

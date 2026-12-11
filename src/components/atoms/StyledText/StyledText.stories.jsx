@@ -34,3 +34,7 @@ export const Colors = {
     </div>
   ),
 }
+export const LongWord = {
+  args: { children: 'https://github.com/OCA/l10n-spain/tree/18.0/l10n_es_aeat_sii_oca/models' },
+  decorators: [(Story) => <div style={{ width: 240 }}><Story /></div>],
+}

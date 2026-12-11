@@ -2,10 +2,8 @@ import { useState } from 'react'
 
 import AuthFooterMessage from '../../molecules/AuthFooterMessage/AuthFooterMessage.jsx'
 import ToastNotification from '../../molecules/ToastNotification/ToastNotification.jsx'
-import AuthenticationPageHeader from '../../organisms/AuthenticationPageHeader/AuthenticationPageHeader.jsx'
 import AuthenticationCard from '../../organisms/AuthenticationCard/AuthenticationCard.jsx'
 import AccountRegistrationForm from '../../organisms/AccountRegistrationForm/AccountRegistrationForm.jsx'
-import NavigationLink from '../../atoms/NavigationLink/NavigationLink.jsx'
 
 import { useAuth } from '../../../context/authContext.js'
 import {
@@ -35,50 +33,50 @@ export default function RegistrationScreen() {
 
     const { login } = useAuth()
 
-    function handleEmailChange(value) {
-        setError((currentError) => ({
-            ...currentError,
-            email: isValidEmail(value) ? null : new Error('Invalid email address'),
-            form: null,
-        }))
-        setEmail(value)
+    const values = { email, password, confirmPassword, lockerPassword }
+    const toError = (message) => (message ? new Error(message) : null)
+    const validators = {
+        email: (fields) => (isValidEmail(fields.email) ? null : new Error('Enter a valid email address')),
+        password: (fields) => toError(validatePassword(fields.password)),
+        confirmPassword: (fields) => {
+            if (!fields.confirmPassword) return new Error('Confirm your password')
+            return fields.confirmPassword === fields.password ? null : new Error('Passwords do not match')
+        },
+        lockerPassword: (fields) => toError(validateLockerPassword(fields.lockerPassword)),
     }
 
-    function handlePasswordChange(value) {
-        const message = validatePassword(value)
+    function updateField(name, value, setValue) {
+        const nextValues = { ...values, [name]: value }
 
+        setValue(value)
         setError((currentError) => ({
             ...currentError,
-            password: message ? new Error(message) : null,
+            [name]: currentError[name] ? validators[name](nextValues) : null,
+            ...(name === 'password' && currentError.confirmPassword && {
+                confirmPassword: validators.confirmPassword(nextValues),
+            }),
             form: null,
         }))
-        setPassword(value)
     }
 
-    function handleConfirmPasswordChange(value) {
-        setError((currentError) => ({
-            ...currentError,
-            confirmPassword: value === password ? null : new Error('Passwords do not match'),
-            form: null,
-        }))
-        setConfirmPassword(value)
-    }
+    function handleFieldBlur(name) {
+        if (!values[name]) {
+            return
+        }
 
-    function handleLockerPasswordChange(value) {
-        const message = validateLockerPassword(value)
-
-        setError((currentError) => ({
-            ...currentError,
-            lockerPassword: message ? new Error(message) : null,
-            form: null,
-        }))
-        setLockerPassword(value)
+        setError((currentError) => ({ ...currentError, [name]: validators[name](values) }))
     }
 
     async function handleSubmit(event) {
         event.preventDefault()
 
-        if (error.email || error.password || error.confirmPassword || error.lockerPassword) {
+        const fieldErrors = Object.fromEntries(
+            Object.entries(validators).map(([name, validate]) => [name, validate(values)])
+        )
+
+        setError((currentError) => ({ ...currentError, ...fieldErrors, form: null }))
+
+        if (Object.values(fieldErrors).some(Boolean)) {
             return
         }
 
@@ -88,7 +86,7 @@ export default function RegistrationScreen() {
             await registerAccount({ email, password, lockerPassword })
             setNotification({
                 title: 'Verification email sent',
-                message: `Check ${email} for a link to activate your account.`,
+                message: <>Check <strong>{email}</strong> for a link to activate your account.</>,
             })
             login(await loginAndLoadSession({ email, password }))
         } catch (error) {
@@ -104,29 +102,25 @@ export default function RegistrationScreen() {
 
     return (
         <main className='register-page'>
-            <AuthenticationCard>
-                <AuthenticationPageHeader
-                    title='Create your account'
-                    subtitle='Sign up to start writing your notes.'
-                />
-
+            <AuthenticationCard
+                title='Create your account'
+                subtitle='Sign up to start writing your notes.'
+                footer={<AuthFooterMessage prompt='Already have an account?' linkLabel='Sign in' href='/login' />}
+            >
                 <AccountRegistrationForm
                     email={email}
                     password={password}
                     confirmPassword={confirmPassword}
                     lockerPassword={lockerPassword}
-                    onEmailChange={handleEmailChange}
-                    onPasswordChange={handlePasswordChange}
-                    onConfirmPasswordChange={handleConfirmPasswordChange}
-                    onLockerPasswordChange={handleLockerPasswordChange}
+                    onEmailChange={(value) => updateField('email', value, setEmail)}
+                    onPasswordChange={(value) => updateField('password', value, setPassword)}
+                    onConfirmPasswordChange={(value) => updateField('confirmPassword', value, setConfirmPassword)}
+                    onLockerPasswordChange={(value) => updateField('lockerPassword', value, setLockerPassword)}
+                    onFieldBlur={handleFieldBlur}
                     onSubmit={handleSubmit}
                     loading={loading}
                     errors={error}
                 />
-
-                <AuthFooterMessage>
-                    Already have an account? <NavigationLink href='/login'>Sign in</NavigationLink>
-                </AuthFooterMessage>
             </AuthenticationCard>
 
             {notification && (

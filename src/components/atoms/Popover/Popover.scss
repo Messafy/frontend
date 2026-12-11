@@ -1,0 +1,145 @@
+@use '../../../styles/tokens' as *;
+
+$popover-gap: $spacing-8;
+
+.popover__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    background: transparent;
+
+    @media (max-width: 480px) {
+        &--sheet {
+            background-color: $color-backdrop;
+            animation: popover-fade-in $duration-base ease-out;
+        }
+    }
+}
+
+.popover {
+    --popover-arrow-offset: #{$spacing-16};
+
+    position: absolute;
+    z-index: 30;
+    color: $color-text-primary;
+    @include popover($zinc-600);
+    animation: popover-in $duration-base $ease-out-spring;
+
+    &--bottom {
+        top: calc(100% + #{$popover-gap});
+        transform-origin: top left;
+    }
+
+    &--top {
+        bottom: calc(100% + #{$popover-gap});
+        transform-origin: bottom left;
+    }
+
+    &--align-start {
+        left: 0;
+    }
+
+    &--align-end {
+        right: 0;
+    }
+
+    &--align-stretch {
+        right: 0;
+        left: 0;
+    }
+
+    &--arrow::before {
+        content: '';
+        position: absolute;
+        left: var(--popover-arrow-offset);
+        width: 9px;
+        height: 9px;
+        background-color: $color-popover;
+        transform: rotate(45deg);
+    }
+
+    &--align-end.popover--arrow::before {
+        right: var(--popover-arrow-offset);
+        left: auto;
+    }
+
+    &--bottom.popover--arrow::before {
+        top: -5px;
+        border-top: 1px solid $zinc-600;
+        border-left: 1px solid $zinc-600;
+    }
+
+    &--top.popover--arrow::before {
+        bottom: -5px;
+        border-right: 1px solid $zinc-600;
+        border-bottom: 1px solid $zinc-600;
+    }
+
+    &__grabber {
+        display: none;
+    }
+
+    @media (max-width: 480px) {
+        &--sheet {
+            position: fixed;
+            top: auto;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            width: auto;
+            padding-bottom: env(safe-area-inset-bottom);
+            border-bottom: 0;
+            border-radius: $radius-xl $radius-xl 0 0;
+            animation: popover-sheet-in $duration-slow $ease-out-spring;
+
+            &::before {
+                display: none;
+            }
+
+            .popover__grabber {
+                display: block;
+                width: $spacing-36;
+                height: $spacing-4;
+                margin: $spacing-8 auto 0;
+                border-radius: $radius-full;
+                background-color: $color-border-hover;
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes popover-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes popover-sheet-in {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes popover-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}

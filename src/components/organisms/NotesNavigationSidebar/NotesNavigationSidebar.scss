@@ -1,85 +1,222 @@
 @use '../../../styles/tokens' as *;
 
+$sidebar-drawer-width: 280px;
+
 .sidebar {
     display: flex;
     min-width: 0;
+    min-height: 0;
     overflow: hidden;
-    padding: $spacing-28 $spacing-16;
-
+    padding: $spacing-12 $spacing-12 $spacing-12;
     color: $color-menu-aside-foreground;
     background-color: $color-menu-aside;
     border-right: 1px solid $color-border;
+    @include icon-size($spacing-16);
 
     &__content {
         display: flex;
         flex-direction: column;
-        gap: $spacing-16;
+        gap: $spacing-12;
         width: 100%;
         min-height: 100%;
-        max-width: 220px;
-        margin: 0 auto;
+    }
+
+    &__brand {
+        display: flex;
+        align-items: center;
+        align-self: flex-start;
+        gap: $spacing-8;
+        height: $spacing-32;
+        padding: 0 6px;
+        border-radius: $radius-md;
+        color: $color-text-primary;
+        text-decoration: none;
+
+        &:focus-visible {
+            @include focus-ring(rgba($zinc-50, 0.25));
+        }
+    }
+
+    &__logo {
+        display: block;
+        flex-shrink: 0;
+        width: auto;
+        height: 22px;
     }
 
     &__nav {
         display: flex;
         flex-direction: column;
-        gap: $spacing-16;
+        gap: $spacing-8;
+
+        .collection-labels {
+            gap: 1px;
+        }
+    }
+
+    .label {
+        gap: 10px;
+        min-height: 30px;
+        padding: 0 $spacing-8;
+        color: $color-menu-aside-foreground;
+
+        .icon {
+            color: $color-text-muted;
+        }
+
+        &--active {
+            background-color: rgba(255, 255, 255, 0.07);
+            color: $color-text-primary;
+
+            .icon {
+                color: $color-accent;
+            }
+        }
+
+        @media (pointer: coarse) {
+            min-height: 44px;
+        }
+    }
+
+    .label__trailing {
+        display: inline-grid;
+        place-items: center;
+        min-width: 18px;
+        height: 18px;
+        font-size: 11px;
+        line-height: 1;
+    }
+
+    &__badge {
+        display: inline-grid;
+        place-items: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: $radius-full;
+        background-color: $color-accent;
+        color: $color-accent-foreground;
+        font-weight: $font-weight-semibold;
     }
 
     &__bottom {
-        display: flex;
-        flex-direction: column;
-        gap: $spacing-8;
+        position: relative;
         margin-top: auto;
-        padding-top: $spacing-16;
-        border-top: 1px solid $color-menu-aside-border;
     }
 
     &__profile {
         display: flex;
         align-items: center;
-        gap: $spacing-8;
+        gap: 10px;
+        width: 100%;
         padding: $spacing-8;
-        border-radius: $radius-md;
-        cursor: pointer;
         border: 1px solid transparent;
+        border-radius: $radius-md;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
         @include control-transition;
 
-        &:hover {
-            background-color: $color-ghost-hover;
-            border-color: $color-menu-aside-border;
+        .profile {
+            width: 26px;
+            height: 26px;
         }
 
-        &:active {
-            background-color: $color-selected;
+        @media (hover: hover) {
+            &:hover {
+                background-color: $color-ghost-hover;
+            }
+        }
+
+        &[aria-expanded='true'] {
+            background-color: rgba(255, 255, 255, 0.05);
         }
 
         &:focus-visible {
             outline: 0;
-            border-color: $color-accent-muted;
-            box-shadow: 0 0 0 2px $color-accent-muted;
+            @include focus-ring(rgba($zinc-50, 0.25));
         }
     }
 
     &__profile-text {
         display: flex;
         flex-direction: column;
-        gap: $spacing-4;
+        gap: 2px;
         min-width: 0;
 
         .text {
             @include ellipsis;
         }
-    }
 
-    .label {
-        color: $color-menu-aside-foreground;
-
-        &--active {
-            color: $color-text-primary;
-            box-shadow: inset 2px 0 0 $color-accent;
+        .text--color-muted {
+            font-size: 11px;
         }
     }
 
-    @include icon-size($spacing-16);
+    &__profile-chevron.icon {
+        flex-shrink: 0;
+        width: 14px;
+        height: 14px;
+        margin-left: auto;
+        color: $zinc-500;
+    }
+
+    &__menu .popover-menu__header code {
+        color: $color-text-primary;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+    }
+
+    &__backdrop {
+        display: none;
+    }
+
+    @media (max-width: 1100px) {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 50;
+        width: min(#{$sidebar-drawer-width}, 85vw);
+        padding-bottom: calc(#{$spacing-12} + env(safe-area-inset-bottom));
+        box-shadow: rgba(0, 0, 0, 0.5) 8px 0 32px;
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform $duration-slow $ease-out-spring, visibility 0s linear $duration-slow;
+
+        &--open {
+            transform: translateX(0);
+            visibility: visible;
+            transition: transform $duration-slow $ease-out-spring;
+        }
+
+        &__backdrop {
+            display: block;
+            position: fixed;
+            inset: 0;
+            z-index: 49;
+            background-color: $color-backdrop;
+            animation: sidebar-backdrop-in $duration-base ease-out;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+
+            &--open {
+                transition: none;
+            }
+        }
+    }
+}
+
+@keyframes sidebar-backdrop-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }

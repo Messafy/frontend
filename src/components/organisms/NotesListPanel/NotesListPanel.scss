@@ -10,6 +10,14 @@
     border-left: 1px solid $color-border;
     border-right: 1px solid $color-border;
 
+    @media (max-width: 1100px) {
+        border-left: 0;
+    }
+
+    @media (max-width: 768px) {
+        border: 0;
+    }
+
     &__header {
         display: flex;
         flex-direction: column;
@@ -25,6 +33,16 @@
         justify-content: space-between;
         gap: $spacing-16;
         width: 100%;
+    }
+
+    &__menu-button.button {
+        display: none;
+        flex-shrink: 0;
+        margin-left: -$spacing-8;
+
+        @media (max-width: 1100px) {
+            display: inline-flex;
+        }
     }
 
     &__new-note-button {
@@ -68,10 +86,46 @@
             color: $color-text-muted;
             font-size: $font-size-xs;
             font-family: inherit;
+
+            @media (pointer: coarse) {
+                display: none;
+            }
+        }
+    }
+
+    &__search-clear {
+        position: absolute;
+        right: $spacing-8;
+        @include inline-center;
+        width: $spacing-24;
+        height: $spacing-24;
+        padding: 0;
+        border: 0;
+        border-radius: $radius-md;
+        background: transparent;
+        color: $color-text-muted;
+        cursor: pointer;
+        @include control-transition;
+        @include icon-size(14px);
+
+        &:hover {
+            background-color: $color-ghost-hover;
+            color: $color-text-primary;
+        }
+
+        &:focus-visible {
+            @include focus-ring(rgba($zinc-50, 0.25));
+        }
+
+        @media (pointer: coarse) {
+            right: $spacing-4;
+            width: $spacing-36;
+            height: $spacing-36;
         }
     }
 
     &__title {
+        flex: 1;
         display: flex;
         flex-direction: column;
         gap: $spacing-4;
@@ -87,6 +141,23 @@
         min-height: 150px;
         padding: $spacing-24 $spacing-12;
         text-align: center;
+    }
+
+    &__clear-search.button {
+        min-height: $spacing-32;
+        margin-top: $spacing-12;
+        padding: 0 $spacing-12;
+        border: 1px solid $color-border;
+        border-radius: $radius-md;
+        color: $color-text-secondary;
+        font-size: $font-size-small;
+
+        @media (hover: hover) {
+            &:hover {
+                color: $color-text-primary;
+                background-color: $color-ghost-hover;
+            }
+        }
     }
 
     &__see-more {
@@ -117,9 +188,9 @@
         .card {
             gap: $spacing-12;
             padding: $spacing-16;
-            height: 200px;
+            height: auto;
             min-height: 200px;
-            flex: 0 0 200px;
+            flex: 0 0 auto;
 
             > .text--size-body {
                 display: -webkit-box;
@@ -143,10 +214,16 @@
                 opacity $duration-base ease,
                 box-shadow $duration-base ease;
 
-            &:hover {
-                border-color: $color-border-hover;
-                transform: translateY(-1px) scale(1.008);
-                box-shadow: $shadow-xl;
+            @media (hover: hover) {
+                &:hover {
+                    border-color: $color-border-hover;
+                    transform: translateY(-1px) scale(1.008);
+                    box-shadow: $shadow-xl;
+                }
+
+                &[aria-current='true']:hover {
+                    transform: translateY(-1px) scale(1.012);
+                }
             }
 
             &:active {
@@ -162,15 +239,27 @@
                 box-shadow: $shadow-xl;
             }
 
-            &[aria-current='true']:hover {
-                transform: translateY(-1px) scale(1.012);
+            @media (prefers-reduced-motion: reduce) {
+                &,
+                &:hover,
+                &:active,
+                &[aria-current='true'],
+                &[aria-current='true']:hover {
+                    transform: none;
+                }
             }
         }
 
         &:has(.card[aria-current='true']) .card:not([aria-current='true']) {
             opacity: 0.8;
 
-            &:hover {
+            @media (hover: hover) {
+                &:hover {
+                    opacity: 1;
+                }
+            }
+
+            &:focus-visible {
                 opacity: 1;
             }
         }

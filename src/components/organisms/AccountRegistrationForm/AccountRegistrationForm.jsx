@@ -1,116 +1,73 @@
 import PropTypes from 'prop-types'
-import {IoKeyOutline, IoLockClosedOutline, IoMailOutline} from 'react-icons/io5'
-import TextInput from '../../atoms/TextInput/TextInput.jsx'
+import { IoKeyOutline, IoLockClosedOutline, IoMailOutline, IoShieldCheckmarkOutline } from 'react-icons/io5'
+import FormField from '../../molecules/FormField/FormField.jsx'
 import ActionButton from '../../atoms/ActionButton/ActionButton.jsx'
 import UiIcon from '../../atoms/UiIcon/UiIcon.jsx'
 import StyledText from '../../atoms/StyledText/StyledText.jsx'
 import './AccountRegistrationForm.scss'
 
-export default function AccountRegistrationForm({email, password, confirmPassword, lockerPassword, onEmailChange, onPasswordChange, onConfirmPasswordChange, onLockerPasswordChange, onSubmit, loading = false, errors}) {
+export default function AccountRegistrationForm({ email, password, confirmPassword, lockerPassword, onEmailChange, onPasswordChange, onConfirmPasswordChange, onLockerPasswordChange, onFieldBlur, onSubmit, loading = false, errors }) {
     return (
-        <form className='register-form' autoComplete='off' onSubmit={onSubmit}>
-            <div className='register-form__field'>
-                <StyledText as='span' size='small' color='secondary'>
-                    Email address
-                </StyledText>
-                <TextInput
-                    required
-                    type='email'
-                    placeholder='you@example.com'
-                    aria-label='Email address'
-                    autoComplete='email'
-                    value={email}
-                    onChange={(e) => onEmailChange(e.target.value)}
-                    disabled={loading}
-                    error={errors.email}
-                    aria-describedby={errors.email ? 'register-email-error' : undefined}
-                >
-                    <UiIcon icon={IoMailOutline} />
-                </TextInput>
-                {errors.email && (
-                    <StyledText id='register-email-error' as='p' size='small' color='danger' role='alert'>
-                        {errors.email.message}
-                    </StyledText>
-                )}
-            </div>
+        <form className='register-form' noValidate aria-busy={loading} onSubmit={onSubmit}>
+            <FormField
+                label='Email address'
+                type='email'
+                icon={IoMailOutline}
+                placeholder='you@example.com'
+                autoComplete='email'
+                inputMode='email'
+                required
+                value={email}
+                onValueChange={onEmailChange}
+                onBlur={() => onFieldBlur?.('email')}
+                disabled={loading}
+                error={errors.email}
+            />
 
-            <div className='register-form__field'>
-                <StyledText as='span' size='small' color='secondary'>
-                    Locker password
-                </StyledText>
-                <StyledText as='p' size='small' color='muted' className='register-form__notice'>
-                    Keep your locker password safe. You’ll need it to receive shared notes from other people.
-                </StyledText>
-                <TextInput
-                    required
-                    type='password'
-                    placeholder='Choose a password to keep safe'
-                    aria-label='Locker password'
-                    autoComplete='new-password'
-                    value={lockerPassword}
-                    onChange={(e) => onLockerPasswordChange(e.target.value)}
-                    disabled={loading}
-                    error={errors.lockerPassword}
-                    aria-describedby={errors.lockerPassword ? 'register-locker-password-error' : undefined}
-                >
-                    <UiIcon icon={IoKeyOutline} />
-                </TextInput>
-                {errors.lockerPassword && (
-                    <StyledText id='register-locker-password-error' as='p' size='small' color='danger' role='alert'>
-                        {errors.lockerPassword.message}
-                    </StyledText>
-                )}
-            </div>
+            <FormField
+                label='Password'
+                type='password'
+                icon={IoLockClosedOutline}
+                placeholder='••••••••'
+                autoComplete='new-password'
+                hint='8–128 characters, with a number and a symbol'
+                required
+                value={password}
+                onValueChange={onPasswordChange}
+                onBlur={() => onFieldBlur?.('password')}
+                disabled={loading}
+                error={errors.password}
+            />
 
-            <div className='register-form__field'>
-                <StyledText as='span' size='small' color='secondary'>
-                    Password
-                </StyledText>
-                <TextInput
-                    required
-                    type='password'
-                    placeholder='••••••••'
-                    aria-label='Password'
-                    autoComplete='new-password'
-                    value={password}
-                    onChange={(e) => onPasswordChange(e.target.value)}
-                    disabled={loading}
-                    error={errors.password}
-                    aria-describedby={errors.password ? 'register-password-error' : undefined}
-                >
-                    <UiIcon icon={IoLockClosedOutline} />
-                </TextInput>
-                {errors.password && (
-                    <StyledText id='register-password-error' as='p' size='small' color='danger' role='alert'>
-                        {errors.password.message}
-                    </StyledText>
-                )}
-            </div>
+            <FormField
+                label='Confirm password'
+                type='password'
+                icon={IoKeyOutline}
+                placeholder='••••••••'
+                autoComplete='new-password'
+                required
+                value={confirmPassword}
+                onValueChange={onConfirmPasswordChange}
+                onBlur={() => onFieldBlur?.('confirmPassword')}
+                disabled={loading}
+                error={errors.confirmPassword}
+            />
 
-            <div className='register-form__field'>
-                <StyledText as='span' size='small' color='secondary'>
-                    Confirm password
-                </StyledText>
-                <TextInput
-                    required
-                    type='password'
-                    placeholder='••••••••'
-                    aria-label='Confirm password'
-                    autoComplete='new-password'
-                    value={confirmPassword}
-                    onChange={(e) => onConfirmPasswordChange(e.target.value)}
-                    disabled={loading}
-                    error={errors.confirmPassword}
-                    aria-describedby={errors.confirmPassword ? 'register-confirm-password-error' : undefined}
-                >
-                    <UiIcon icon={IoKeyOutline} />
-                </TextInput>
-                {errors.confirmPassword && (
-                    <StyledText id='register-confirm-password-error' as='p' size='small' color='danger' role='alert'>
-                        {errors.confirmPassword.message}
-                    </StyledText>
-                )}
-            </div>
+            <FormField
+                label={<><UiIcon icon={IoShieldCheckmarkOutline} className='register-form__locker-icon' />Locker password</>}
+                description='Keep your locker password safe. You’ll need it to receive shared notes from other people.'
+                hint='8–64 characters, no spaces'
+                type='password'
+                icon={IoKeyOutline}
+                placeholder='Choose a password to keep safe'
+                autoComplete='off'
+                required
+                value={lockerPassword}
+                onValueChange={onLockerPasswordChange}
+                onBlur={() => onFieldBlur?.('lockerPassword')}
+                disabled={loading}
+                error={errors.lockerPassword}
+            />
 
             {errors.form && (
                 <StyledText as='p' size='small' color='danger' role='alert'>
@@ -119,7 +76,7 @@ export default function AccountRegistrationForm({email, password, confirmPasswor
             )}
 
             <ActionButton type='submit' disabled={loading}>
-                {loading ? 'Creating account...' : 'Create account'}
+                {loading ? 'Creating account…' : 'Create account'}
             </ActionButton>
         </form>
     )
@@ -134,6 +91,7 @@ AccountRegistrationForm.propTypes = {
     onPasswordChange: PropTypes.func.isRequired,
     onConfirmPasswordChange: PropTypes.func.isRequired,
     onLockerPasswordChange: PropTypes.func.isRequired,
+    onFieldBlur: PropTypes.func,
     onSubmit: PropTypes.func.isRequired,
     loading: PropTypes.bool,
     errors: PropTypes.shape({

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { expect, userEvent, within } from 'storybook/test'
 import NotesListPanel from './NotesListPanel.jsx'
 import Note from '../../../models/Note.js'
 
@@ -13,11 +14,11 @@ const notes = [
   new Note({ id: '6', title: 'Project templates', content: 'Prepare the task templates for implementation projects.', ownerId: accountId, createdAt: '2026-11-06' }),
 ]
 
-function Panel({ items }) {
+function Panel({ items, withNavigation = false }) {
   const [selected, setSelected] = useState(items[0]?.id)
 
   return (
-    <div style={{ width: 380, height: 640 }}>
+    <div style={{ width: 380, maxWidth: '100%', height: 640, display: 'flex', flexDirection: 'column' }}>
       <NotesListPanel
         title='All notes'
         notes={items}
@@ -26,6 +27,7 @@ function Panel({ items }) {
         onSelectNote={(note) => setSelected(note.id ?? note)}
         onCreateNote={() => {}}
         onTogglePin={() => {}}
+        onOpenNavigation={withNavigation ? () => {} : undefined}
       />
     </div>
   )
@@ -45,3 +47,23 @@ export default meta
 export const Default = {}
 export const FewNotes = { args: { items: notes.slice(0, 2) } }
 export const Empty = { args: { items: [] } }
+export const SingleNote = { args: { items: notes.slice(0, 1) } }
+export const NoSearchResults = {
+  play: async ({ canvasElement }) => {
+    await userEvent.type(within(canvasElement).getByRole('searchbox', { name: 'Search notes' }), 'kubernetes')
+  },
+}
+export const ClearSearchText = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const search = canvas.getByRole('searchbox', { name: 'Search notes' })
+    await userEvent.type(search, 'odoo')
+    await userEvent.click(canvas.getByRole('button', { name: 'Clear search text' }))
+    await expect(search).toHaveValue('')
+    await expect(search).toHaveFocus()
+  },
+}
+export const Mobile = {
+  args: { withNavigation: true },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+}

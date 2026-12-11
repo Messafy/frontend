@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { userEvent, within } from 'storybook/test'
 import NoteEditorPanel from './NoteEditorPanel.jsx'
 import Note from '../../../models/Note.js'
 
@@ -14,19 +15,20 @@ const privateNote = new Note({
   createdAt: '2026-11-11T09:30:00',
 })
 
-function Panel({ initialNote, readOnlyReason }) {
+function Panel({ initialNote, readOnlyReason, width = 640, saveDelay = 0, withBack = false }) {
   const [note, setNote] = useState(initialNote)
 
   return (
-    <div style={{ width: 640, height: 560 }}>
+    <div style={{ width, maxWidth: '100%', height: 560, display: 'flex', flexDirection: 'column' }}>
       <NoteEditorPanel
         selectedNote={note}
         readOnlyReason={readOnlyReason}
         accountId={accountId}
         accountEmail='luis@example.com'
         onSelectedNoteChange={setNote}
-        saveNote={async () => {}}
+        saveNote={() => new Promise(resolve => setTimeout(resolve, saveDelay))}
         deleteNote={async () => {}}
+        onBack={withBack ? () => {} : undefined}
       />
     </div>
   )
@@ -52,3 +54,49 @@ export const Received = {
   },
 }
 export const Deleted = { args: { readOnlyReason: 'deleted' } }
+
+const sharedNote = privateNote.withType('SHARED')
+
+export const Shared = { args: { initialNote: sharedNote } }
+export const SharedWithRecipient = {
+  args: {
+    initialNote: sharedNote.withRecipientPublicCode('ABC123XYZ789').withRecipientLockerPassword('locker-pass'),
+  },
+}
+export const RecipientOpen = {
+  args: { initialNote: sharedNote },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Add recipient' }))
+  },
+}
+export const Sent = {
+  args: {
+    readOnlyReason: 'sent',
+    initialNote: new Note({ ...privateNote, type: 'SHARED', sharedWith: 'account-2' }),
+  },
+}
+export const LongContent = {
+  args: {
+    initialNote: new Note({
+      ...privateNote,
+      content: Array.from({ length: 12 }, (_, index) => `Paragraph ${index + 1}: review the module list and confirm the migration owners.`).join('\n\n'),
+    }),
+  },
+}
+export const Mobile = {
+  args: { width: '100%', withBack: true },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+}
+export const SlowSave = {
+  args: { saveDelay: 2000 },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Save note' }))
+  },
+}
+export const FormatShortcut = {
+  play: async ({ canvasElement }) => {
+    const textarea = within(canvasElement).getByRole('textbox', { name: 'Note content' })
+    await userEvent.click(textarea)
+    await userEvent.keyboard('{Control>}b{/Control}')
+  },
+}

@@ -5,11 +5,14 @@ import './NotesWorkspacePage.scss';
 
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { Client } from '@stomp/stompjs';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/authContext.js';
 import Note from '../../../models/Note.js';
 import { API_URL, WEBSOCKET_URL } from '../../../utils/apiUrl.js';
 
 const initialNotes = [];
+
+const FILTER_IDS = ['all', 'pinned', 'trash', 'inbox', 'sent'];
 
 const FILTER_TITLES = {
     all: 'All Notes',
@@ -87,7 +90,7 @@ async function fetchServerNotes(token, accountId, signal) {
 
 function buildSaveRequest(note) {
     const baseBody = {
-        title: note.title,
+        title: note.title.trim() || 'Untitled',
         content: note.content,
         tags: note.tags,
     };
@@ -218,7 +221,9 @@ function getReadOnlyReason(activeFilter, selectedNote, accountId) {
 }
 
 export default function NotesWorkspacePage() {
-    const { session } = useAuth();
+    const { session, logout } = useAuth();
+    const navigate = useNavigate();
+    const [isNavigationOpen, setIsNavigationOpen] = useState(false);
 
     const [notes, dispatch] = useReducer(handleNoteReducer, initialNotes);
     const [selectedNote, setSelectedNote] = useState(null);
@@ -339,7 +344,17 @@ export default function NotesWorkspacePage() {
     const selectFilter = useCallback((filter) => {
         setActiveFilter(filter);
         setSelectedNote(null);
+        setIsNavigationOpen(false);
     }, []);
+
+    const openNavigation = useCallback(() => setIsNavigationOpen(true), []);
+    const closeNavigation = useCallback(() => setIsNavigationOpen(false), []);
+    const closeEditor = useCallback(() => setSelectedNote(null), []);
+
+    const handleLogout = useCallback(() => {
+        logout();
+        navigate('/login', { replace: true });
+    }, [logout, navigate]);
 
     const createNote = useCallback(() => {
         setActiveFilter('all');
@@ -352,14 +367,21 @@ export default function NotesWorkspacePage() {
             ? filteredNotes
             : sortPinnedFirst(filteredNotes);
     }, [notes, activeFilter, accountId]);
+    const filterCounts = useMemo(() => Object.fromEntries(
+        FILTER_IDS.map(filter => [filter, filterNotes(notes, filter, accountId).length])
+    ), [notes, accountId]);
     const readOnlyReason = getReadOnlyReason(activeFilter, selectedNote, accountId);
 
     return (
-        <main className="note-page">
+        <main className={selectedNote ? 'note-page note-page--editor-open' : 'note-page'}>
             <NotesNavigationSidebar
                 activeFilter={activeFilter}
                 onSelectFilter={selectFilter}
                 account={session?.account}
+                counts={filterCounts}
+                onLogout={handleLogout}
+                isOpen={isNavigationOpen}
+                onClose={closeNavigation}
             />
             <NotesListPanel
                 title={FILTER_TITLES[activeFilter]}
@@ -369,6 +391,7 @@ export default function NotesWorkspacePage() {
                 onSelectNote={setSelectedNote}
                 onCreateNote={createNote}
                 onTogglePin={togglePinned}
+                onOpenNavigation={openNavigation}
             />
             <NoteEditorPanel
                 selectedNote={selectedNote}
@@ -378,6 +401,7 @@ export default function NotesWorkspacePage() {
                 accountId={accountId}
                 accountEmail={session?.account?.email}
                 readOnlyReason={readOnlyReason}
+                onBack={closeEditor}
             />
         </main>
     );

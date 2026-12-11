@@ -2,13 +2,11 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import AuthFooterMessage from '../../molecules/AuthFooterMessage/AuthFooterMessage.jsx'
-import AuthenticationPageHeader from '../../organisms/AuthenticationPageHeader/AuthenticationPageHeader.jsx'
 import AuthenticationCard from '../../organisms/AuthenticationCard/AuthenticationCard.jsx'
 import LoginCredentialsForm from '../../organisms/LoginCredentialsForm/LoginCredentialsForm.jsx'
-import NavigationLink from '../../atoms/NavigationLink/NavigationLink.jsx'
 
 import { useAuth } from '../../../context/authContext.js'
-import { isValidEmail, loginAndLoadSession, validatePassword } from '../../../utils/authApi.js'
+import { isValidEmail, loginAndLoadSession } from '../../../utils/authApi.js'
 
 import './LoginScreen.scss'
 
@@ -25,30 +23,40 @@ export default function LoginScreen() {
     const navigate = useNavigate()
     const { login } = useAuth()
 
-    function handleEmailChange(value) {
+    const validators = {
+        email: (value) => (isValidEmail(value) ? null : new Error('Enter a valid email address')),
+        password: (value) => (value ? null : new Error('Enter your password')),
+    }
+    const values = { email, password }
+
+    function updateField(name, value, setValue) {
+        setValue(value)
         setError((currentError) => ({
             ...currentError,
-            email: isValidEmail(value) ? null : new Error('Invalid email address'),
+            [name]: currentError[name] ? validators[name](value) : null,
             form: null,
         }))
-        setEmail(value)
     }
 
-    function handlePasswordChange(value) {
-        const message = validatePassword(value)
+    function handleFieldBlur(name) {
+        if (!values[name]) {
+            return
+        }
 
-        setError((currentError) => ({
-            ...currentError,
-            password: message ? new Error(message) : null,
-            form: null,
-        }))
-        setPassword(value)
+        setError((currentError) => ({ ...currentError, [name]: validators[name](values[name]) }))
     }
 
     async function handleSubmit(event) {
         event.preventDefault()
 
-        if (error.email || error.password) {
+        const fieldErrors = {
+            email: validators.email(email),
+            password: validators.password(password),
+        }
+
+        setError((currentError) => ({ ...currentError, ...fieldErrors, form: null }))
+
+        if (fieldErrors.email || fieldErrors.password) {
             return
         }
 
@@ -70,25 +78,21 @@ export default function LoginScreen() {
 
     return (
         <main className='login-page'>
-            <AuthenticationCard>
-                <AuthenticationPageHeader
-                    title='Welcome back'
-                    subtitle='Sign in to continue writing your notes.'
-                />
-
+            <AuthenticationCard
+                title='Welcome back'
+                subtitle='Sign in to continue writing your notes.'
+                footer={<AuthFooterMessage prompt='New here?' linkLabel='Create an account' href='/register' />}
+            >
                 <LoginCredentialsForm
                     email={email}
                     password={password}
-                    onEmailChange={handleEmailChange}
-                    onPasswordChange={handlePasswordChange}
+                    onEmailChange={(value) => updateField('email', value, setEmail)}
+                    onPasswordChange={(value) => updateField('password', value, setPassword)}
+                    onFieldBlur={handleFieldBlur}
                     onSubmit={handleSubmit}
                     loading={loading}
                     errors={error}
                 />
-
-                <AuthFooterMessage>
-                    New here? <NavigationLink href='/register'>Create an account</NavigationLink>
-                </AuthFooterMessage>
             </AuthenticationCard>
         </main>
     )

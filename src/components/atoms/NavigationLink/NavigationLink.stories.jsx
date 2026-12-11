@@ -11,3 +11,10 @@ export default meta
 
 export const Default = {}
 export const External = { args: { children: 'Documentation', href: 'https://example.com', target: '_blank' } }
+export const InSentence = {
+  render: () => (
+    <p style={{ fontSize: 13 }}>
+      New here? <NavigationLink href='#'>Create an account</NavigationLink>
+    </p>
+  ),
+}

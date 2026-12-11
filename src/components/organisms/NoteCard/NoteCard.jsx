@@ -7,10 +7,11 @@ import RemovableTag from '../../atoms/RemovableTag/RemovableTag.jsx'
 import TagList from "../../molecules/TagList/TagList.jsx";
 import NoteAccessTypeIndicator from '../../atoms/NoteAccessTypeIndicator/NoteAccessTypeIndicator.jsx'
 import { MdOutlinePushPin, MdPushPin } from 'react-icons/md'
+import { noteExcerpt } from '../../../utils/markdownText.js'
 import './NoteCard.scss'
 
 export default function NoteCard ({ date, title, content = '', tags = [], pinned = false, status, type, ownerId, sharedWith, accountId, selected, onSelect, onTogglePin }) {
-    const formattedText = content.length > 100 ? content.slice(0, 100) + '…' : content
+    const excerpt = noteExcerpt(content, title).slice(0, 300)
     const relationship = type === 'PRIVATE'
         ? 'private'
         : ownerId === accountId ? 'sent' : sharedWith === accountId ? 'inbox' : 'shared'
@@ -20,10 +21,18 @@ export default function NoteCard ({ date, title, content = '', tags = [], pinned
     return (
         <ContentCard
             as='article'
-            className='card note'
+            className='note'
             aria-label={title}
             aria-current={selected ? 'true' : undefined}
+            tabIndex={onSelect ? 0 : undefined}
             onClick={onSelect}
+            onKeyDown={event => {
+                if (!onSelect || event.target !== event.currentTarget) return
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    onSelect()
+                }
+            }}
         >
             <NoteAccessTypeIndicator type={relationship} />
             {canPin && (
@@ -43,10 +52,16 @@ export default function NoteCard ({ date, title, content = '', tags = [], pinned
                 </button>
             )}
             <FormattedDate date={date} />
-            <StyledText as='h3' size='h2' weight='semibold'>{title}</StyledText>
-            <StyledText as='p' size='body' weight='regular'>
-                {formattedText}
-            </StyledText>
+            <StyledText as='h3' size='h2' weight='semibold' className='note__title'>{title}</StyledText>
+            {excerpt ? (
+                <StyledText as='p' size='body' weight='regular' className='note__excerpt'>
+                    {excerpt}
+                </StyledText>
+            ) : (
+                <StyledText as='p' size='body' color='muted' className='note__excerpt note__excerpt--empty'>
+                    No content yet
+                </StyledText>
+            )}
             <TagList maxLength={3}>
                 {tags.map((tag) => (
                     <RemovableTag key={tag}>{tag}</RemovableTag>

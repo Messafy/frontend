@@ -1,0 +1,174 @@
+@use '../../../styles/tokens' as *;
+
+$code-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+.markdown-editor {
+    min-width: 0;
+    color: $color-text-secondary;
+    font-size: 15px;
+    line-height: $line-height-relaxed;
+
+    @media (pointer: coarse) {
+        font-size: $font-size-body;
+    }
+
+    .cm-editor {
+        height: auto;
+        background: transparent;
+        color: inherit;
+
+        &.cm-focused {
+            outline: none;
+        }
+    }
+
+    .cm-editor .cm-scroller {
+        overflow: visible;
+        font-family: inherit;
+        line-height: inherit;
+    }
+
+    .cm-editor .cm-content {
+        min-height: 160px;
+        padding: 0 0 $spacing-40;
+        caret-color: $color-accent;
+    }
+
+    .cm-editor .cm-line {
+        padding: 0;
+    }
+
+    .cm-editor .cm-cursor,
+    .cm-editor .cm-dropCursor {
+        border-left: 2px solid $color-accent;
+    }
+
+    .cm-editor .cm-content::selection,
+    .cm-editor .cm-content ::selection {
+        background: rgba($color-accent, 0.38);
+        color: $color-text-primary;
+    }
+
+    .cm-editor .cm-placeholder {
+        color: $zinc-500;
+    }
+
+    .md-heading {
+        color: $color-text-primary;
+        font-weight: $font-weight-semibold;
+        letter-spacing: -0.012em;
+
+        &--1 {
+            font-size: 1.4em;
+        }
+
+        &--2 {
+            font-size: 1.2em;
+        }
+
+        &--3 {
+            font-size: 1.06em;
+        }
+    }
+
+    .md-strong {
+        color: $color-text-primary;
+        font-weight: $font-weight-semibold;
+    }
+
+    .md-emphasis {
+        font-style: italic;
+    }
+
+    .md-strike {
+        color: $color-text-muted;
+        text-decoration: line-through;
+    }
+
+    .md-underline {
+        text-decoration: underline;
+        text-decoration-color: rgba($zinc-50, 0.5);
+        text-underline-offset: 3px;
+    }
+
+    .md-code {
+        font-family: $code-font;
+        font-size: 0.87em;
+    }
+
+    .cm-line:not(.md-line--codeblock) .md-code {
+        padding: 1px 4px;
+        border-radius: 4px;
+        background-color: rgba(255, 255, 255, 0.06);
+        color: $color-accent;
+    }
+
+    .md-quote {
+        color: $color-text-muted;
+        font-style: italic;
+    }
+
+    .md-link {
+        color: $zinc-300;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .md-line--quote {
+        padding-left: $spacing-12;
+        border-left: 2px solid $zinc-600;
+    }
+
+    .md-line--codeblock {
+        padding: 0 $spacing-12;
+        background-color: rgba(255, 255, 255, 0.04);
+        font-family: $code-font;
+        font-size: 13px;
+    }
+
+    .md-line--divider {
+        color: $zinc-600;
+    }
+
+    .md-line--task-done {
+        color: $zinc-500;
+        text-decoration: line-through;
+    }
+
+    .md-checkbox {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        margin: 0 $spacing-4 0 2px;
+        border: 1.5px solid $zinc-500;
+        border-radius: 4px;
+        vertical-align: -2px;
+        cursor: pointer;
+        @include control-transition;
+
+        &--checked {
+            border-color: $color-accent;
+            background-color: $color-accent;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2308090a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+            background-size: 100%;
+        }
+
+        @media (pointer: coarse) {
+            width: 18px;
+            height: 18px;
+        }
+    }
+
+    .md-mark.md-mark {
+        padding: 0;
+        background: none;
+        color: $zinc-600;
+        font-style: normal;
+        font-weight: $font-weight-regular;
+        text-decoration: none;
+    }
+
+    &--readonly .md-checkbox {
+        cursor: default;
+    }
+}

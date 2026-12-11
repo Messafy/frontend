@@ -10,8 +10,15 @@
     cursor: pointer;
     transition: color $duration-slow ease, box-shadow $duration-slow ease;
 
-    &:hover {
-        color: $color-link-hover;
+    @media (hover: hover) {
+        &:hover {
+            color: $color-link-hover;
+        }
+    }
+
+    @media (pointer: coarse) {
+        padding: $spacing-8 $spacing-4;
+        margin: -$spacing-8 (-$spacing-4);
     }
 
     &:active {
