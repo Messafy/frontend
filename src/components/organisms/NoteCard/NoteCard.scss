@@ -5,7 +5,34 @@ $pin-size: $spacing-28;
 
 .note {
     position: relative;
+    container-type: inline-size;
     cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid rgba($zinc-50, 0.4);
+        outline-offset: 2px;
+    }
+
+    &__title,
+    &__excerpt {
+        display: -webkit-box;
+        flex-shrink: 0;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow-wrap: anywhere;
+    }
+
+    &__title.text {
+        padding-bottom: 0.08em;
+        font-size: clamp(1.375rem, 7cqi, #{$font-size-h2});
+        line-height: 1.15;
+    }
+
+    &__excerpt--empty {
+        font-style: italic;
+    }
 
     .note-type-label {
         position: absolute;

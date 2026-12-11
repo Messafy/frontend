@@ -11,7 +11,14 @@
     color: $color-text-primary;
     transition: border-color $duration-base ease;
 
-    &:hover {
-        border-color: $color-border-hover;
+    @media (hover: hover) {
+        &:hover {
+            border-color: $color-border-hover;
+        }
+    }
+
+    @media (max-width: 480px) {
+        gap: $spacing-16;
+        padding: $spacing-16;
     }
 }

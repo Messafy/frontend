@@ -6,4 +6,8 @@
     align-items: center;
     gap: $spacing-8;
     text-align: center;
+
+    .text {
+        text-wrap: balance;
+    }
 }

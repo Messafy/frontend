@@ -12,8 +12,15 @@
     font: inherit;
     font-size: $font-size-control;
     line-height: $line-height-body;
+    overflow-wrap: break-word;
+    overscroll-behavior: contain;
+    @include scrollbar-thin;
 
     &::placeholder {
         color: $color-textarea-placeholder;
+    }
+
+    @media (pointer: coarse) {
+        font-size: $font-size-body;
     }
 }

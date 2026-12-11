@@ -1,71 +1,178 @@
+import { useState } from 'react'
 import PropTypes from 'prop-types'
-import StyledText from '../../atoms/StyledText/StyledText.jsx'
 import ActionButton from '../../atoms/ActionButton/ActionButton.jsx'
 import UiIcon from '../../atoms/UiIcon/UiIcon.jsx'
+import PopoverMenu from '../../molecules/PopoverMenu/PopoverMenu.jsx'
 import {
     LuBold,
+    LuChevronDown,
+    LuCode,
+    LuHeading1,
+    LuHeading2,
+    LuHeading3,
     LuItalic,
-    LuUnderline,
-    LuLink,
     LuList,
+    LuListChecks,
     LuListOrdered,
-    LuTrash2,
+    LuMinus,
+    LuPilcrow,
+    LuSquareCode,
+    LuStrikethrough,
+    LuTextQuote,
+    LuUnderline,
 } from 'react-icons/lu'
+import { FORMAT_SHORTCUTS, formatShortcut, getAriaKeyShortcuts } from '../../../utils/noteShortcuts.js'
 import './NoteFormattingToolbar.scss'
 
-const FORMAT_ACTIONS = [
-    { id: 'bold', icon: LuBold, label: 'Bold' },
-    { id: 'italic', icon: LuItalic, label: 'Italic' },
-    { id: 'underline', icon: LuUnderline, label: 'Underline' },
-    { id: 'link', icon: LuLink, label: 'Link' },
-    { id: 'bullet', icon: LuList, label: 'Bulleted list' },
-    { id: 'ordered', icon: LuListOrdered, label: 'Numbered list' },
+const BLOCK_TYPES = [
+    { id: 'paragraph', icon: LuPilcrow, label: 'Text' },
+    { id: 'heading1', icon: LuHeading1, label: 'Heading 1' },
+    { id: 'heading2', icon: LuHeading2, label: 'Heading 2' },
+    { id: 'heading3', icon: LuHeading3, label: 'Heading 3' },
 ]
 
-export default function NoteFormattingToolbar({content, onFormat, onSave, onDelete}) {
-    const trimmed = content.trim()
-    const words = trimmed ? trimmed.split(/\s+/) : []
-    const wordCount = words.filter(Boolean).length
-    const characterCount = content.length
+const ACTION_GROUPS = [
+    [
+        { id: 'bold', icon: LuBold, label: 'Bold' },
+        { id: 'italic', icon: LuItalic, label: 'Italic' },
+        { id: 'underline', icon: LuUnderline, label: 'Underline' },
+        { id: 'strike', icon: LuStrikethrough, label: 'Strikethrough' },
+        { id: 'code', icon: LuCode, label: 'Inline code' },
+    ],
+    [
+        { id: 'bullet', icon: LuList, label: 'Bulleted list' },
+        { id: 'ordered', icon: LuListOrdered, label: 'Numbered list' },
+        { id: 'task', icon: LuListChecks, label: 'Task list' },
+        { id: 'quote', icon: LuTextQuote, label: 'Quote' },
+        { id: 'codeBlock', icon: LuSquareCode, label: 'Code block' },
+        { id: 'divider', icon: LuMinus, label: 'Divider', toggle: false },
+    ],
+]
+
+const NAVIGATION_KEYS = {
+    ArrowRight: (index, total) => (index + 1) % total,
+    ArrowLeft: (index, total) => (index - 1 + total) % total,
+    Home: () => 0,
+    End: (index, total) => total - 1,
+}
+
+const ITEM_SELECTOR = '[data-toolbar-item]'
+
+function withShortcut(label, shortcut) {
+    return shortcut ? `${label} · ${formatShortcut(shortcut)}` : label
+}
+
+function keepEditorSelection(event) {
+    event.preventDefault()
+}
+
+export default function NoteFormattingToolbar({ onFormat, activeFormats = [], className = '' }) {
+    const [focusedItem, setFocusedItem] = useState('blockType')
+    const [isBlockMenuOpen, setIsBlockMenuOpen] = useState(false)
+    const active = new Set(activeFormats)
+    const currentBlock = BLOCK_TYPES.find(type => active.has(type.id)) ?? BLOCK_TYPES[0]
+
+    function handleKeyDown(event) {
+        const move = NAVIGATION_KEYS[event.key]
+        if (!move || isBlockMenuOpen) {
+            return
+        }
+
+        const items = [...event.currentTarget.querySelectorAll(ITEM_SELECTOR)]
+        const currentIndex = items.indexOf(document.activeElement)
+        if (currentIndex === -1) {
+            return
+        }
+
+        event.preventDefault()
+        const next = items[move(currentIndex, items.length)]
+        setFocusedItem(next.dataset.toolbarItem)
+        next.focus()
+    }
+
+    function handleSelectBlock(id) {
+        setIsBlockMenuOpen(false)
+        onFormat(id)
+    }
+
+    function itemProps(id) {
+        return {
+            'data-toolbar-item': id,
+            tabIndex: focusedItem === id ? 0 : -1,
+            onFocus: () => setFocusedItem(id),
+            onMouseDown: keepEditorSelection,
+        }
+    }
 
     return (
         <div
-            className='note-editor-toolbar'
+            className={['note-editor-toolbar', className].filter(Boolean).join(' ')}
             role='toolbar'
             aria-label='Note formatting'
+            onKeyDown={handleKeyDown}
         >
-            <div className='note-editor-toolbar__group'>
-                {FORMAT_ACTIONS.map(action => (
-                    <ActionButton
-                        key={action.id}
-                        variant='icon'
-                        aria-label={action.label}
-                        title={action.label}
-                        onClick={() => onFormat(action.id)}
-                    >
-                        <UiIcon icon={action.icon} />
-                    </ActionButton>
-                ))}
+            <div className='note-editor-toolbar__block'>
+                <button
+                    type='button'
+                    className='note-editor-toolbar__block-button'
+                    aria-haspopup='listbox'
+                    aria-expanded={isBlockMenuOpen}
+                    aria-label={`Block type: ${currentBlock.label}`}
+                    onClick={() => setIsBlockMenuOpen(open => !open)}
+                    {...itemProps('blockType')}
+                >
+                    <UiIcon icon={currentBlock.icon} />
+                    <span>{currentBlock.label}</span>
+                    <UiIcon icon={LuChevronDown} className='note-editor-toolbar__block-chevron' />
+                </button>
+                {isBlockMenuOpen && (
+                    <PopoverMenu
+                        variant='listbox'
+                        label='Block type'
+                        className='note-editor-toolbar__menu'
+                        onClose={() => setIsBlockMenuOpen(false)}
+                        onSelect={handleSelectBlock}
+                        items={BLOCK_TYPES.map(type => ({
+                            id: type.id,
+                            icon: type.icon,
+                            label: type.label,
+                            selected: type.id === currentBlock.id,
+                            className: `note-editor-toolbar__menu-option--${type.id}`,
+                        }))}
+                    />
+                )}
             </div>
 
-            <div className='note-editor-toolbar__actions'>
-                <StyledText as='span' size='small' color='secondary'>
-                    {wordCount} words · {characterCount} characters
-                </StyledText>
-                <ActionButton type='button' variant='icon' aria-label='Delete note' onClick={onDelete}>
-                    <UiIcon icon={LuTrash2} />
-                </ActionButton>
-                <ActionButton type='button' variant='save' onClick={onSave}>
-                    <span>Save Note</span>
-                </ActionButton>
-            </div>
+            {ACTION_GROUPS.map((group, groupIndex) => (
+                <div className='note-editor-toolbar__group' key={groupIndex}>
+                    <span className='note-editor-toolbar__separator' aria-hidden='true' />
+                    {group.map(action => {
+                        const shortcut = FORMAT_SHORTCUTS[action.id]
+                        const isToggle = action.toggle !== false
+                        return (
+                            <ActionButton
+                                key={action.id}
+                                variant='icon'
+                                className={active.has(action.id) ? 'note-editor-toolbar__action note-editor-toolbar__action--active' : 'note-editor-toolbar__action'}
+                                aria-label={action.label}
+                                aria-pressed={isToggle ? active.has(action.id) : undefined}
+                                aria-keyshortcuts={shortcut ? getAriaKeyShortcuts(shortcut) : undefined}
+                                title={withShortcut(action.label, shortcut)}
+                                onClick={() => onFormat(action.id)}
+                                {...itemProps(action.id)}
+                            >
+                                <UiIcon icon={action.icon} />
+                            </ActionButton>
+                        )
+                    })}
+                </div>
+            ))}
         </div>
     )
 }
 
 NoteFormattingToolbar.propTypes = {
-    content: PropTypes.string.isRequired,
     onFormat: PropTypes.func.isRequired,
-    onSave: PropTypes.func.isRequired,
-    onDelete: PropTypes.func.isRequired,
+    activeFormats: PropTypes.arrayOf(PropTypes.string),
+    className: PropTypes.string,
 }

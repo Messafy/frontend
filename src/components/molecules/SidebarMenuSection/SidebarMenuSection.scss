@@ -10,6 +10,11 @@
         display: flex;
         align-items: center;
         padding: 0 $spacing-8;
+        min-width: 0;
         color: $color-menu-aside-muted;
+
+        .text {
+            @include ellipsis;
+        }
     }
 }

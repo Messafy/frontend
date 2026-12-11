@@ -8,44 +8,75 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: start;
-    gap: $spacing-16;
-    width: min(420px, calc(100vw - #{$spacing-48}));
-    padding: $spacing-20;
-    @include soft-border(rgba($color-success, 0.55));
-    background-color: rgba($color-success, 0.12);
+    gap: $spacing-12;
+    width: min(380px, calc(100vw - #{$spacing-48}));
+    padding: $spacing-16 $spacing-12 $spacing-16 $spacing-16;
+    overflow: hidden;
+    @include popover;
+    box-shadow: $shadow-xl, inset 0 1px 0 rgba(255, 255, 255, 0.04);
     color: $color-text-primary;
-    box-shadow: $shadow-md;
-    animation: notification-toast-enter $duration-base ease-out;
+    animation: notification-toast-enter $duration-slow $ease-out-spring;
 
     &__icon {
+        @include inline-center;
+        flex-shrink: 0;
         width: $spacing-32;
         height: $spacing-32;
-        color: $color-success;
+        @include soft-border($color-border);
+        background-color: $color-badge;
+        color: $color-text-secondary;
+
+        svg {
+            width: $spacing-16;
+            height: $spacing-16;
+        }
     }
 
     &__content {
         min-width: 0;
+        padding-top: 1px;
     }
 
     &__title {
         display: block;
-        margin-bottom: $spacing-8;
+        margin-bottom: $spacing-4;
         color: $color-text-primary;
+        font-size: $font-size-control;
+        font-weight: $font-weight-semibold;
+        line-height: $line-height-control;
+        letter-spacing: $letter-spacing-heading;
     }
 
     &__message {
         margin: 0;
-        color: $color-text-secondary;
+        color: $color-text-muted;
+        font-size: $font-size-small;
         line-height: $line-height-body;
+
+        strong {
+            color: $color-text-secondary;
+            font-weight: $font-weight-medium;
+        }
     }
 
     &__close {
-        @include icon-button;
+        @include icon-button($spacing-28);
+        color: $color-text-muted;
     }
 
     .progress {
-        grid-column: 1 / -1;
-        align-self: end;
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 2px;
+        border-radius: 0;
+        background-color: transparent;
+
+        &::after {
+            background: linear-gradient(90deg, rgba($color-accent, 0.4), $color-accent);
+            box-shadow: 0 0 8px rgba($color-accent, 0.35);
+        }
     }
 
     @media (max-width: 480px) {
@@ -62,11 +93,11 @@
 @keyframes notification-toast-enter {
     from {
         opacity: 0;
-        transform: translateY(-$spacing-8);
+        transform: translateY(-$spacing-8) scale(0.98);
     }
 
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
     }
 }

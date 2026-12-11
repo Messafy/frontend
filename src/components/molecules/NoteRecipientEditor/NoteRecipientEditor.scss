@@ -1,0 +1,53 @@
+@use '../../../styles/tokens' as *;
+
+.recipient-editor.popover {
+    @media (min-width: 481px) {
+        width: 280px;
+    }
+}
+
+.recipient-editor {
+    &__field {
+        display: flex;
+        align-items: center;
+        min-height: 42px;
+        padding: 0 $spacing-12;
+        border-bottom: 1px solid $color-border;
+
+        .input {
+            flex: 1;
+            min-width: 0;
+            gap: $spacing-8;
+            @include icon-size($spacing-16);
+
+            .icon {
+                color: $color-text-muted;
+            }
+        }
+
+        .input__control {
+            font-size: $font-size-small;
+
+            @media (pointer: coarse) {
+                font-size: $font-size-body;
+            }
+        }
+    }
+
+    &__notice {
+        display: flex;
+        align-items: center;
+        gap: $spacing-8;
+        margin: 0;
+        padding: $spacing-8 $spacing-12;
+        color: $color-accent;
+        font-size: $font-size-xs;
+        @include icon-size($spacing-12);
+    }
+
+    @media (max-width: 480px) {
+        &__field {
+            min-height: 52px;
+        }
+    }
+}

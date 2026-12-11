@@ -1,11 +1,12 @@
 import PropTypes from 'prop-types'
 import './ContentCard.scss'
 
-export default function ContentCard ({ as = 'div', children, ...props }) {
+export default function ContentCard ({ as = 'div', children, className, ...props }) {
   const Element = as
+  const classes = ['card', className].filter(Boolean).join(' ')
 
   return (
-    <Element className='card' {...props}>
+    <Element className={classes} {...props}>
       {children}
     </Element>
   )
@@ -14,4 +15,5 @@ export default function ContentCard ({ as = 'div', children, ...props }) {
 ContentCard.propTypes = {
   as: PropTypes.elementType,
   children: PropTypes.node,
+  className: PropTypes.string,
 }

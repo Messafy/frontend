@@ -22,3 +22,4 @@ const meta = {
 export default meta
 
 export const Default = {}
+export const LongTitle = { args: { title: 'Notes shared with the accounting team' } }

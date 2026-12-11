@@ -1,5 +1,10 @@
 @use '../../../styles/tokens' as *;
 
+.tag,
+.text.tag {
+    font-size: $font-size-xs;
+}
+
 .tag {
     position: relative;
     display: inline-flex;
@@ -10,19 +15,27 @@
     border: 0;
     border-radius: $radius-full;
     background-color: $color-badge;
-    font-size: $font-size-xs;
     line-height: $line-height-heading;
     white-space: nowrap;
-    overflow: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
     cursor: pointer;
 
     &__label {
-        overflow: hidden;
+        min-width: 0;
+        overflow-x: clip;
+        overflow-y: visible;
         text-overflow: ellipsis;
     }
 
     &__remove {
         @include icon-button($spacing-16, $radius-sm, $spacing-12);
         color: $color-text-muted;
+
+        @media (pointer: coarse) {
+            width: $spacing-24;
+            height: $spacing-24;
+            margin: (-$spacing-4) (-$spacing-8) (-$spacing-4) 0;
+        }
     }
 }

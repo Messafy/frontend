@@ -1,0 +1,75 @@
+@use '../../../styles/tokens' as *;
+
+.popover-menu.popover {
+    min-width: 180px;
+    padding: $spacing-4;
+}
+
+.popover-menu {
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: $spacing-8;
+        min-height: $spacing-32;
+        padding: 0 $spacing-8;
+        color: $color-text-muted;
+        font-size: $font-size-xs;
+    }
+
+    &__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        height: $spacing-32;
+        padding: 0 $spacing-8;
+        border: 0;
+        border-radius: $radius-md;
+        background: none;
+        color: $color-text-secondary;
+        font: inherit;
+        font-size: $font-size-small;
+        text-align: left;
+        cursor: pointer;
+        @include control-transition;
+        @include icon-size(14px);
+
+        .icon {
+            color: $color-text-muted;
+        }
+
+        &:hover,
+        &:focus-visible {
+            outline: 0;
+            background-color: rgba(255, 255, 255, 0.06);
+            color: $color-text-primary;
+        }
+
+        @media (pointer: coarse) {
+            height: 44px;
+        }
+    }
+
+    &__label {
+        @include ellipsis;
+        min-width: 0;
+    }
+
+    &__check.icon {
+        margin-left: auto;
+        color: $color-accent;
+    }
+
+    &__separator {
+        height: 1px;
+        margin: $spacing-4 0;
+        background-color: $color-border;
+    }
+}

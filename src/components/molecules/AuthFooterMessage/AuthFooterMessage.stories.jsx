@@ -4,11 +4,11 @@ const meta = {
   title: 'Molecules/AuthFooterMessage',
   component: AuthFooterMessage,
   tags: ['autodocs'],
-  args: { children: 'Your notes are encrypted and only visible to you.', align: 'center' },
-  argTypes: { align: { control: 'inline-radio', options: ['start', 'center', 'end'] } },
+  args: { prompt: 'New here?', linkLabel: 'Create an account', href: '/register' },
   decorators: [(Story) => <div style={{ width: 360 }}><Story /></div>],
 }
 
 export default meta
 
-export const Default = {}
+export const Login = {}
+export const Registration = { args: { prompt: 'Already have an account?', linkLabel: 'Sign in', href: '/login' } }

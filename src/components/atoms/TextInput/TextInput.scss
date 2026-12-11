@@ -16,8 +16,10 @@
         color: $color-text-muted;
     }
 
-    &:hover {
-        border-color: $color-border-hover;
+    @media (hover: hover) {
+        &:hover {
+            border-color: $color-border-hover;
+        }
     }
 
     &:focus-within {
@@ -37,6 +39,10 @@
 
         .input__control {
             font-size: $font-size-xs;
+        }
+
+        @media (pointer: coarse) {
+            min-height: $spacing-40;
         }
     }
 
@@ -66,5 +72,21 @@
         &::placeholder {
             color: $color-text-muted;
         }
+    }
+
+    @media (pointer: coarse) {
+        .input__control {
+            font-size: $font-size-body;
+        }
+    }
+}
+
+.input__control[type='search'] {
+    appearance: none;
+
+    &::-webkit-search-cancel-button,
+    &::-webkit-search-decoration {
+        display: none;
+        appearance: none;
     }
 }

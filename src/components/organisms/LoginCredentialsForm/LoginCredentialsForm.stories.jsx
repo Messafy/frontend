@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { userEvent, within } from 'storybook/test'
 import LoginCredentialsForm from './LoginCredentialsForm.jsx'
 
 function Form(args) {
@@ -6,7 +7,7 @@ function Form(args) {
   const [password, setPassword] = useState('')
 
   return (
-    <div style={{ width: 380 }}>
+    <div style={{ width: 380, maxWidth: '100%' }}>
       <LoginCredentialsForm
         {...args}
         email={email}
@@ -35,7 +36,16 @@ export const WithErrors = {
   args: {
     errors: {
       email: new Error('Enter a valid email address'),
-      password: new Error('Incorrect password'),
+      password: new Error('Enter your password'),
     },
   },
 }
+export const FormError = { args: { errors: { form: new Error('Invalid email or password') } } }
+export const PasswordVisible = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.type(canvas.getByLabelText('Password'), 'secret-123')
+    await userEvent.click(canvas.getByRole('button', { name: 'Show password' }))
+  },
+}
+export const Mobile = { globals: { viewport: { value: 'mobile1', isRotated: false } } }

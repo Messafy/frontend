@@ -1,21 +1,12 @@
 @use '../../../styles/tokens' as *;
 
-$editor-gutter-x: $spacing-40;
-$meta-label-width: 132px;
-$meta-row-gap: $spacing-12;
-
-%meta-control {
-    @include inline-center;
-    gap: $spacing-8;
-    height: $spacing-28;
-    padding: 0 $spacing-8;
-    border-radius: $radius-md;
-    font-size: $font-size-xs;
-    @include icon-size($spacing-12);
-}
+$document-width: 760px;
+$document-gutter: $spacing-48;
+$document-gutter-mobile: $spacing-16;
 
 .note-editor {
     display: flex;
+    flex: 1;
     flex-direction: column;
     min-width: 0;
     min-height: 0;
@@ -35,210 +26,245 @@ $meta-row-gap: $spacing-12;
         height: 100%;
     }
 
-    &__header {
+    &__topbar {
         display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: $spacing-24;
-        padding: $spacing-16 $editor-gutter-x;
-        background-color: $color-editor-header;
+        align-items: center;
+        gap: $spacing-8;
+        flex-shrink: 0;
+        height: 44px;
+        padding: 0 $spacing-12 0 $spacing-16;
         border-bottom: 1px solid $color-border;
     }
 
-    &__title-group {
-        display: flex;
-        flex-direction: column;
-        gap: $spacing-8;
-        min-width: 0;
+    &__back.button {
+        display: none;
+        flex-shrink: 0;
+        margin-left: -$spacing-8;
 
-        > .input .input__control {
-            color: $color-text-primary;
-            font-size: $font-size-display;
-            font-weight: $font-weight-semibold;
-            line-height: $line-height-heading;
-            letter-spacing: $letter-spacing-display;
+        @media (max-width: 768px) {
+            display: inline-flex;
         }
     }
 
-    &__meta-rows {
-        display: flex;
-        flex-direction: column;
-        gap: $spacing-8;
-        margin-top: $spacing-8;
-    }
-
-    &__meta-row {
+    &__crumbs {
         display: flex;
         align-items: center;
-        gap: $meta-row-gap;
-
-        &--wrap {
-            flex-wrap: wrap;
-            row-gap: $spacing-8;
-        }
+        gap: $spacing-8;
+        flex: 1;
+        min-width: 0;
+        color: $color-text-muted;
+        font-size: $font-size-xs;
     }
 
-    &__meta-label {
+    &__crumb {
         display: inline-flex;
         align-items: center;
         gap: $spacing-8;
         flex-shrink: 0;
-        width: $meta-label-width;
-        @include icon-size($spacing-12);
-
-        .icon {
-            color: $color-text-secondary;
-        }
-    }
-
-    &__owner {
-        display: inline-flex;
-        align-items: center;
-        min-width: 0;
-        color: $color-text-primary;
-
-        .text {
-            @include ellipsis;
-            max-width: 360px;
-        }
-    }
-
-    &__recipient-input.input {
-        flex: 0 1 auto;
-        width: 260px;
-        max-width: 100%;
-        min-width: 0;
-        @include icon-size($spacing-12);
-
-        .input__control {
-            font-size: $font-size-small;
-            line-height: normal;
-        }
-    }
-
-    &__share-notice {
-        display: flex;
-        align-items: center;
-        gap: $spacing-8;
-        margin-left: $meta-label-width + $meta-row-gap;
-        color: $color-accent;
-        font-size: $font-size-xs;
+        height: $spacing-24;
+        padding: 0 $spacing-8;
+        border-radius: $radius-md;
+        background-color: $color-badge;
+        color: $color-text-secondary;
         @include icon-size($spacing-12);
     }
 
-    &__visibility {
-        position: relative;
-        z-index: 2;
+    &__crumb-separator.icon {
+        width: $spacing-12;
+        height: $spacing-12;
+        color: $zinc-500;
     }
 
-    &__visibility-button {
-        @extend %meta-control;
-        border: 1px solid transparent;
-        background-color: transparent;
-        color: $color-text-primary;
-        cursor: pointer;
-        @include control-transition;
-
-        &:hover,
-        &:focus-visible {
-            outline: 0;
-            background-color: $color-ghost-hover;
-        }
-    }
-
-    &__visibility-readonly {
-        @extend %meta-control;
-        border: 1px solid $color-input-border;
-        background-color: $color-input-fill;
+    &__crumb-title {
+        @include ellipsis;
         color: $color-text-secondary;
     }
 
-    &__visibility-menu {
-        position: absolute;
-        top: calc(100% + #{$spacing-8});
-        left: 0;
-        z-index: 10;
-        min-width: 166px;
-        margin: 0;
-        padding: $spacing-8;
-        list-style: none;
-        @include popover;
-
-        li + li {
-            margin-top: $spacing-4;
-        }
-
-        &::before {
-            content: '';
-            position: absolute;
-            top: -5px;
-            left: $spacing-16;
-            width: 9px;
-            height: 9px;
-            background-color: $color-popover;
-            border-top: 1px solid $color-border;
-            border-left: 1px solid $color-border;
-            transform: rotate(45deg);
-        }
-    }
-
-    &__visibility-option {
-        @include inline-center;
-        justify-content: flex-start;
-        gap: $spacing-8;
-        width: 100%;
-        height: $spacing-32;
-        padding: 0 $spacing-8;
-        border: 0;
-        border-radius: $radius-md;
-        background: transparent;
-        color: $color-text-primary;
-        font-size: $font-size-small;
-        text-align: left;
-        cursor: pointer;
-        @include control-transition;
-        @include icon-size($spacing-12);
-
-        .icon:last-child {
-            margin-left: auto;
-            color: $color-accent;
-        }
-
-        &:hover {
-            background-color: $color-ghost-hover;
-        }
-
-        &--active {
-            background-color: $color-accent-muted;
-            color: $color-accent;
-
-            &:hover {
-                background-color: rgba($color-accent, 0.18);
-            }
-        }
-    }
-
-    &__tag-add {
-        position: relative;
-    }
-
-    &__tag-add-button.button {
-        @extend %meta-control;
+    &__actions {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
         gap: $spacing-4;
-        min-height: 0;
+    }
 
-        &:hover,
-        &:focus-visible {
-            color: $color-text-primary;
-            background-color: $color-ghost-hover;
+    &__count {
+        margin-right: $spacing-8;
+        color: $zinc-500;
+        font-size: $font-size-xs;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+
+        &--over {
+            color: $color-danger;
+        }
+
+        @media (max-width: 480px) {
+            display: none;
         }
     }
 
-    .textarea {
+    &__save.button {
+        flex-shrink: 0;
+        height: 28px;
+        min-height: 0;
+        margin-left: $spacing-4;
+        padding: 0 $spacing-12;
+        font-size: $font-size-xs;
+
+        @media (pointer: coarse) {
+            height: $spacing-36;
+        }
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: progress;
+        }
+    }
+
+    &__scroll {
         flex: 1;
         min-height: 0;
-        padding: $spacing-28 $editor-gutter-x $spacing-40;
-        font-size: $font-size-body;
-        line-height: $line-height-relaxed;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        @include scrollbar-thin;
     }
+
+    &__document {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: $document-width;
+        min-height: 100%;
+        padding: $spacing-40 $document-gutter;
+
+        @media (max-width: 480px) {
+            padding: $spacing-24 $document-gutter-mobile;
+        }
+    }
+
+    &__title.input {
+        margin-bottom: $spacing-8;
+
+        .input__control {
+            color: $color-text-primary;
+            font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.375rem);
+            font-weight: $font-weight-semibold;
+            line-height: $line-height-heading;
+            letter-spacing: -0.015em;
+        }
+    }
+
+    &__byline {
+        display: flex;
+        align-items: center;
+        gap: $spacing-8;
+        min-width: 0;
+        margin: 0 0 $spacing-16;
+        color: $color-text-muted;
+        font-size: $font-size-xs;
+
+        > span {
+            white-space: nowrap;
+        }
+
+        .profile {
+            width: 18px;
+            height: 18px;
+        }
+
+        .profile__initial {
+            font-size: 9px;
+        }
+    }
+
+    &__byline-owner {
+        @include ellipsis;
+        min-width: 0;
+    }
+
+    &__properties {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacing-8 6px;
+        margin: 0 0 $spacing-28;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__property {
+        position: relative;
+        display: flex;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    &__chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+        height: 26px;
+        padding: 0 9px;
+        border: 1px solid $color-border;
+        border-radius: $radius-md;
+        background-color: $color-badge;
+        color: $color-text-secondary;
+        font: inherit;
+        font-size: $font-size-xs;
+        white-space: nowrap;
+        cursor: pointer;
+        @include control-transition;
+        @include icon-size(13px);
+
+        .icon {
+            color: $color-text-muted;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                border-color: $color-border-hover;
+                color: $color-text-primary;
+            }
+        }
+
+        &:focus-visible {
+            outline: 0;
+            @include focus-ring(rgba($zinc-50, 0.25));
+        }
+
+        &[aria-expanded='true'] {
+            border-color: $color-border-hover;
+            background-color: $color-ghost-hover;
+        }
+
+        &--dashed {
+            border-style: dashed;
+            background-color: transparent;
+            color: $color-text-muted;
+        }
+
+        &--recipient .icon {
+            color: $color-accent;
+        }
+
+        &--static {
+            cursor: default;
+        }
+
+        @media (pointer: coarse) {
+            height: $spacing-32;
+        }
+    }
+
+    &__chip-label {
+        @include ellipsis;
+        min-width: 0;
+    }
+
+    &__chip-chevron.icon {
+        width: 10px;
+        height: 10px;
+        margin-left: -2px;
+    }
+
 }

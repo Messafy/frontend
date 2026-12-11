@@ -1,50 +1,152 @@
 @use '../../../styles/tokens' as *;
 
-.tag-editor__backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 29;
-    background: $color-backdrop;
-    cursor: default;
-    animation: tag-editor-backdrop-in $duration-base ease-out;
+.tag-editor.popover {
+    @media (min-width: 481px) {
+        width: 272px;
+    }
 }
 
 .tag-editor {
-    position: absolute;
-    left: 0;
-    z-index: 30;
-    width: 272px;
-    padding: $spacing-16;
-    color: $color-text-primary;
-    @include popover($color-border-hover);
-    animation: tag-editor-in $duration-base ease-out;
-
-    &--below {
-        top: calc(100% + #{$spacing-8});
-    }
-
-    &--above {
-        bottom: calc(100% + #{$spacing-8});
-    }
-
-    &__header {
+    &__field {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        padding-bottom: $spacing-8;
-        margin-bottom: $spacing-8;
-        border-bottom: 1px solid $color-border;
-    }
-
-    &__close.button--icon {
-        @include icon-button($spacing-24, $radius-md, $spacing-12);
-        color: $color-text-muted;
-    }
-
-    &__form {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
         gap: $spacing-8;
+        min-height: 44px;
+        padding: 0 $spacing-8 0 $spacing-12;
+        border-bottom: 1px solid $color-border;
+
+        .input {
+            flex: 1;
+            min-width: 0;
+            gap: $spacing-8;
+            @include icon-size($spacing-16);
+        }
+
+        .input__control {
+            font-size: $font-size-control;
+        }
+    }
+
+    &__close {
+        @include inline-center;
+        flex-shrink: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+
+        .icon {
+            display: none;
+            width: $spacing-16;
+            height: $spacing-16;
+        }
+
+        &:focus-visible {
+            @include focus-ring(rgba($zinc-50, 0.25));
+            border-radius: $radius-sm;
+        }
+    }
+
+    &__kbd {
+        padding: 2px $spacing-4;
+        @include soft-border($color-border, $radius-sm);
+        background-color: rgba(255, 255, 255, 0.03);
+        color: $color-text-muted;
+        font-family: inherit;
+        font-size: 10px;
+        line-height: $line-height-control;
+    }
+
+    &__create {
+        display: flex;
+        align-items: center;
+        gap: $spacing-8;
+        width: calc(100% - #{$spacing-16});
+        margin: $spacing-8 $spacing-8 0;
+        padding: $spacing-8;
+        border: 0;
+        border-radius: $radius-md;
+        background-color: $color-ghost-hover;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:focus-visible {
+            @include focus-ring(rgba($zinc-50, 0.25));
+        }
+
+        .tag-editor__kbd {
+            margin-left: auto;
+        }
+    }
+
+    &__create-icon {
+        @include inline-center;
+        flex-shrink: 0;
+        width: $spacing-20;
+        height: $spacing-20;
+        border-radius: $radius-full;
+        background-color: $color-accent;
+        color: $color-accent-foreground;
+
+        .icon {
+            width: $spacing-12;
+            height: $spacing-12;
+        }
+    }
+
+    &__create-label {
+        @include ellipsis;
+        min-width: 0;
+
+        strong {
+            color: $color-text-primary;
+        }
+    }
+
+    &__feedback {
+        display: flex;
+        align-items: center;
+        gap: $spacing-8;
+        margin: $spacing-8 $spacing-12 0;
+        color: $color-text-muted;
+        font-size: $font-size-xs;
+        line-height: $line-height-body;
+
+        strong {
+            color: $color-text-secondary;
+            font-weight: $font-weight-medium;
+        }
+    }
+
+    &__feedback-icon.icon {
+        width: $spacing-12;
+        height: $spacing-12;
+        color: $color-accent;
+    }
+
+    &__feedback-icon--error.icon {
+        color: $color-danger;
+    }
+
+    &__current {
+        padding: $spacing-12 $spacing-12 $spacing-12;
+    }
+
+    &__section-title {
+        display: flex;
+        align-items: center;
+        gap: $spacing-4;
+        margin: 0 0 $spacing-8;
+        color: $zinc-500;
+        font-size: 11px;
+        font-weight: $font-weight-medium;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    &__count {
+        color: $color-text-muted;
     }
 
     &__tags {
@@ -52,32 +154,56 @@
         flex-wrap: wrap;
         gap: $spacing-8;
         max-height: 132px;
-        margin-top: $spacing-12;
-        padding-top: $spacing-12;
+        margin: 0;
+        padding: 0;
         overflow-y: auto;
-        border-top: 1px solid $color-border;
+        list-style: none;
         @include scrollbar-thin;
-    }
-}
 
-@keyframes tag-editor-in {
-    from {
-        opacity: 0;
-        transform: translateY(-4px) scale(0.98);
-    }
+        > li {
+            display: flex;
+            min-width: 0;
+            max-width: 100%;
+        }
 
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-@keyframes tag-editor-backdrop-in {
-    from {
-        opacity: 0;
+        .tag {
+            border: 1px solid $color-border;
+            padding-right: $spacing-4;
+        }
     }
 
-    to {
-        opacity: 1;
+    @media (pointer: coarse) {
+        &__kbd {
+            display: none;
+        }
+
+        &__close {
+            width: $spacing-36;
+            height: $spacing-36;
+            border-radius: $radius-md;
+            color: $color-text-muted;
+
+            .icon {
+                display: block;
+            }
+        }
+
+        &__field .input__control {
+            font-size: $font-size-body;
+        }
+
+        &__create {
+            min-height: 44px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        &__field {
+            min-height: 52px;
+        }
+
+        &__tags {
+            max-height: 40svh;
+        }
     }
 }

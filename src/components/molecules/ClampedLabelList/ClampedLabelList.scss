@@ -5,4 +5,22 @@
     flex-direction: column;
     gap: $spacing-4;
     width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    .label.collection-labels__more {
+        color: $color-text-muted;
+
+        .icon {
+            width: $spacing-12;
+            height: $spacing-12;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                color: $color-text-secondary;
+            }
+        }
+    }
 }

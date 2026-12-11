@@ -16,14 +16,28 @@
     @include icon-size($spacing-12);
 
     &--sent,
-    &--inbox {
-        border-color: rgba($color-accent, 0.3);
-        background-color: rgba($color-accent, 0.1);
-        color: $color-accent;
+    &--inbox,
+    &--shared {
+        border-color: rgba($color-accent, 0.45);
+        background-color: transparent;
+
+        .icon {
+            color: $color-accent;
+        }
     }
 
-    &--shared {
-        border-color: rgba($color-accent, 0.2);
-        background-color: rgba($color-accent, 0.06);
+    @container (max-width: 280px) {
+        justify-content: center;
+        width: $spacing-24;
+        padding: 0;
+
+        .note-type-label__text {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
     }
 }

@@ -1,23 +1,25 @@
 import { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import StyledText from '../../atoms/StyledText/StyledText.jsx';
-import MultilineTextInput from '../../atoms/MultilineTextInput/MultilineTextInput.jsx';
+import MarkdownEditor from '../../atoms/MarkdownEditor/MarkdownEditor.jsx';
 import RemovableTag from '../../atoms/RemovableTag/RemovableTag.jsx';
 import ActionButton from '../../atoms/ActionButton/ActionButton.jsx';
+import ProfileAvatar from '../../atoms/ProfileAvatar/ProfileAvatar.jsx';
 import UiIcon from '../../atoms/UiIcon/UiIcon.jsx';
 import {
     IoChevronDownOutline,
-    IoCheckmarkOutline,
-    IoInformationCircleOutline,
-    IoLinkOutline,
     IoLockClosedOutline,
+    IoPaperPlaneOutline,
     IoPeopleOutline,
 } from 'react-icons/io5';
-import { LuPlus } from 'react-icons/lu';
+import { LuChevronLeft, LuChevronRight, LuTag, LuTrash2 } from 'react-icons/lu';
 import NoteFormattingToolbar from '../NoteFormattingToolbar/NoteFormattingToolbar.jsx';
 import TagListEditor from '../../molecules/TagListEditor/TagListEditor.jsx';
+import NoteRecipientEditor from '../../molecules/NoteRecipientEditor/NoteRecipientEditor.jsx';
+import PopoverMenu from '../../molecules/PopoverMenu/PopoverMenu.jsx';
 import './NoteEditorPanel.scss';
 import TextInput from "../../atoms/TextInput/TextInput.jsx";
+import { SAVE_SHORTCUT, formatShortcut, getShortcutKey } from '../../../utils/noteShortcuts.js';
 import Note from '../../../models/Note.js';
 
 const MONTHS = [
@@ -25,17 +27,7 @@ const MONTHS = [
     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
-const FORMAT_REPLACEMENTS = {
-    bold: selected => `**${selected || 'bold text'}**`,
-    italic: selected => `*${selected || 'italic text'}*`,
-    underline: selected => `__${selected || 'underlined text'}__`,
-    link: selected => `[${selected || 'link text'}](url)`,
-    bullet: selected => (selected || 'item').split('\n').map(line => `- ${line}`).join('\n'),
-    ordered: selected => (selected || 'item')
-        .split('\n')
-        .map((line, index) => `${index + 1}. ${line}`)
-        .join('\n'),
-};
+const CONTENT_LIMIT = 1000;
 
 function formatDateTime(date) {
     if (!date) {
@@ -53,17 +45,20 @@ function formatDateTime(date) {
     return `${parsed.getDate()} ${MONTHS[parsed.getMonth()]} ${parsed.getFullYear()}, ${hours}:${minutes}`;
 }
 
-function getEditorHeaderLabel(readOnlyReason) {
-    if (readOnlyReason === 'deleted') return 'Deleted note';
-    if (readOnlyReason === 'received') return 'Received note';
-    if (readOnlyReason === 'sent') return 'Sent note';
-    return 'Editing note';
+function getReadOnlyLabel(readOnlyReason) {
+    if (readOnlyReason === 'deleted') return 'Deleted';
+    if (readOnlyReason === 'received') return 'Received';
+    if (readOnlyReason === 'sent') return 'Sent';
+    return null;
 }
 
-export default function NoteEditorPanel({ selectedNote, readOnlyReason, accountId, accountEmail, onSelectedNoteChange, saveNote, deleteNote }) {
+export default function NoteEditorPanel({ selectedNote, readOnlyReason, accountId, accountEmail, onSelectedNoteChange, saveNote, deleteNote, onBack }) {
     const [isTagEditorOpen, setIsTagEditorOpen] = useState(false);
     const [isVisibilityOpen, setIsVisibilityOpen] = useState(false);
-    const textareaRef = useRef(null);
+    const [isRecipientOpen, setIsRecipientOpen] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [activeFormats, setActiveFormats] = useState([]);
+    const editorRef = useRef(null);
 
     if (!selectedNote) {
         return (
@@ -83,19 +78,32 @@ export default function NoteEditorPanel({ selectedNote, readOnlyReason, accountI
     const readOnly = Boolean(readOnlyReason);
     const isShared = selectedNote.type === 'SHARED';
     const canChooseVisibility = selectedNote.canChooseVisibility(accountId);
-    const headerLabel = getEditorHeaderLabel(readOnlyReason);
     const relationship = selectedNote.relationshipTo(accountId);
     const contactId = relationship === 'RECEIVED'
         ? selectedNote.ownerId
         : selectedNote.sharedWith;
     const contactLabel = relationship === 'RECEIVED' ? 'Sent by' : 'Sent to';
+    const createdAt = formatDateTime(selectedNote.createdAt);
+    const visibilityIcon = isShared ? IoPeopleOutline : IoLockClosedOutline;
+    const visibilityLabel = isShared ? 'Shared' : 'Private';
+    const statusLabel = getReadOnlyLabel(readOnlyReason) ?? visibilityLabel;
+    const tags = selectedNote.tags ?? [];
+    const contentLength = selectedNote.content.trim().length;
+    const wordCount = selectedNote.content.trim().split(/\s+/).filter(word => /[\p{L}\p{N}]/u.test(word)).length;
+    const showRecipient = !readOnly && isShared && canChooseVisibility;
+    const recipientCode = selectedNote.recipientPublicCode;
+    const contactLine = (relationship === 'RECEIVED' || relationship === 'SENT') && contactId
+        ? `${contactLabel} ${contactId}`
+        : null;
+    const byline = contactLine ?? accountEmail;
+    const bylineInitial = (contactLine ? contactId : accountEmail)?.charAt(0).toUpperCase();
 
     function handleTitleChange(event) {
         onSelectedNoteChange(selectedNote.withTitle(event.target.value));
     }
 
-    function handleContentChange(event) {
-        onSelectedNoteChange(selectedNote.withContent(event.target.value));
+    function handleContentChange(content) {
+        onSelectedNoteChange(selectedNote.withContent(content));
     }
 
     function handleAddTag(tag) {
@@ -108,30 +116,30 @@ export default function NoteEditorPanel({ selectedNote, readOnlyReason, accountI
         );
     }
 
-    function applyFormat(type) {
-        const element = textareaRef.current;
-        if (!element) {
-            return;
-        }
-
-        const value = selectedNote.content;
-        const start = element.selectionStart ?? value.length;
-        const end = element.selectionEnd ?? value.length;
-        const selected = value.slice(start, end);
-
-        const build = FORMAT_REPLACEMENTS[type];
-        if (!build) {
-            return;
-        }
-
-        onSelectedNoteChange(
-            selectedNote.withContent(value.slice(0, start) + build(selected) + value.slice(end))
-        );
-        element.focus();
+    function applyFormat(format) {
+        editorRef.current?.applyFormat(format);
     }
 
-    function handleSave() {
-        saveNote(selectedNote);
+    async function handleSave() {
+        if (isSaving) {
+            return;
+        }
+
+        setIsSaving(true);
+        try {
+            await saveNote(selectedNote);
+        } finally {
+            setIsSaving(false);
+        }
+    }
+
+    function handleEditorKeyDown(event) {
+        if (readOnly || getShortcutKey(event) !== SAVE_SHORTCUT.key) {
+            return;
+        }
+
+        event.preventDefault();
+        handleSave();
     }
 
     function handleDelete() {
@@ -155,176 +163,180 @@ export default function NoteEditorPanel({ selectedNote, readOnlyReason, accountI
     }
 
     return (
-        <section className="note-editor" aria-label="Note editor">
-            <header className="note-editor__header">
-                <div className="note-editor__title-group">
-                    <StyledText as="span" size="small" color="secondary">
-                        {headerLabel}
-                    </StyledText>
-                    <TextInput
-                        variant="transparent"
-                        value={selectedNote.title}
-                        readOnly={readOnly}
-                        onChange={handleTitleChange}
-                        aria-label="Note title"
-                    />
-
-                    <div className="note-editor__meta-rows">
-                        {accountEmail && relationship === 'PRIVATE' && (
-                            <div className="note-editor__meta-row">
-                                <span className="note-editor__meta-label">
-                                    <StyledText as="span" size="small" color="secondary">Created by</StyledText>
-                                </span>
-                                <span className="note-editor__owner">
-                                    <StyledText as="span" size="small">{accountEmail}</StyledText>
-                                </span>
-                            </div>
-                        )}
-
-                        {isShared && relationship !== 'PRIVATE' && contactId && (
-                            <div className="note-editor__meta-row">
-                                <span className="note-editor__meta-label">
-                                    <StyledText as="span" size="small" color="secondary">{contactLabel}</StyledText>
-                                </span>
-                                <span className="note-editor__owner">
-                                    <StyledText as="span" size="small">{contactId}</StyledText>
-                                </span>
-                            </div>
-                        )}
-
-                        {formatDateTime(selectedNote.createdAt) && (
-                            <div className="note-editor__meta-row">
-                                <span className="note-editor__meta-label">
-                                    <StyledText as="span" size="small" color="secondary">Created</StyledText>
-                                </span>
-                                <StyledText as="span" size="small">
-                                    {formatDateTime(selectedNote.createdAt)}
-                                </StyledText>
-                            </div>
-                        )}
-
-                        {!readOnly && (
-                            <div className="note-editor__meta-row">
-                                <span className="note-editor__meta-label">
-                                    <StyledText as="span" size="small" color="secondary">Visibility</StyledText>
-                                </span>
-                                {canChooseVisibility ? (
-                                    <div className="note-editor__visibility">
-                                        <button
-                                            type="button"
-                                            className="note-editor__visibility-button"
-                                            aria-haspopup="listbox"
-                                            aria-expanded={isVisibilityOpen}
-                                            onClick={() => setIsVisibilityOpen(open => !open)}
-                                        >
-                                            <UiIcon icon={isShared ? IoPeopleOutline : IoLockClosedOutline} />
-                                            <span>{isShared ? 'Shared' : 'Private'}</span>
-                                            <UiIcon icon={IoChevronDownOutline} />
-                                        </button>
-                                        {isVisibilityOpen && (
-                                            <ul className="note-editor__visibility-menu" role="listbox">
-                                                <li>
-                                                    <button
-                                                        type="button"
-                                                        role="option"
-                                                        aria-selected={!isShared}
-                                                        className={`note-editor__visibility-option${isShared ? '' : ' note-editor__visibility-option--active'}`}
-                                                        onClick={() => handleSelectVisibility('PRIVATE')}
-                                                    >
-                                                        <UiIcon icon={IoLockClosedOutline} />
-                                                        <span>Private</span>
-                                                        {!isShared && <UiIcon icon={IoCheckmarkOutline} />}
-                                                    </button>
-                                                </li>
-                                                <li>
-                                                    <button
-                                                        type="button"
-                                                        role="option"
-                                                        aria-selected={isShared}
-                                                        className={`note-editor__visibility-option${isShared ? ' note-editor__visibility-option--active' : ''}`}
-                                                        onClick={() => handleSelectVisibility('SHARED')}
-                                                    >
-                                                        <UiIcon icon={IoPeopleOutline} />
-                                                        <span>Shared</span>
-                                                        {isShared && <UiIcon icon={IoCheckmarkOutline} />}
-                                                    </button>
-                                                </li>
-                                            </ul>
-                                        )}
-                                    </div>
-                                ) : (
-                                    <span className="note-editor__visibility-readonly">
-                                        <UiIcon icon={isShared ? IoPeopleOutline : IoLockClosedOutline} />
-                                        <span>{isShared ? 'Shared' : 'Private'}</span>
-                                    </span>
-                                )}
-                            </div>
-                        )}
-
-                        {!readOnly && isShared && canChooseVisibility && (
-                            <>
-                                <div className="note-editor__share-notice" role="status">
-                                    <UiIcon icon={IoInformationCircleOutline} />
-                                    <span>Once sent, this note cannot be edited.</span>
-                                </div>
-                                <div className="note-editor__meta-row">
-                                    <span className="note-editor__meta-label">
-                                        <UiIcon icon={IoLinkOutline} />
-                                        <StyledText as="span" size="small" color="secondary">Public code</StyledText>
-                                    </span>
-                                    <TextInput className="note-editor__recipient-input" value={selectedNote.recipientPublicCode} onChange={handlePublicCodeChange} placeholder="Add code" aria-label="Recipient public code" maxLength={12} pattern="[A-Za-z0-9_-]{12}">
-                                        <UiIcon icon={LuPlus} />
-                                    </TextInput>
-                                </div>
-                                <div className="note-editor__meta-row">
-                                    <span className="note-editor__meta-label">
-                                        <UiIcon icon={IoLockClosedOutline} />
-                                        <StyledText as="span" size="small" color="secondary">Locker</StyledText>
-                                    </span>
-                                    <TextInput className="note-editor__recipient-input" value={selectedNote.recipientLockerPassword} onChange={handleLockerPasswordChange} placeholder="Add password" aria-label="Recipient locker password" type="password" minLength={8} maxLength={64} required data-form-type="other" data-lpignore="true">
-                                        <UiIcon icon={LuPlus} />
-                                    </TextInput>
-                                </div>
-                            </>
-                        )}
-
-                        <div className="note-editor__meta-row note-editor__meta-row--wrap">
-                            <span className="note-editor__meta-label">
-                                <StyledText as="span" size="small" color="secondary">Tags</StyledText>
-                            </span>
-                            {(selectedNote.tags ?? []).map(tag => <RemovableTag key={tag}>{tag}</RemovableTag>)}
-                            {!readOnly && (
-                                <div className="note-editor__tag-add">
-                                    <ActionButton variant="ghost" className="note-editor__tag-add-button" aria-label="Add new tag" aria-expanded={isTagEditorOpen} onClick={() => setIsTagEditorOpen(open => !open)}>
-                                        <UiIcon icon={LuPlus} />
-                                        <span>Add new tag</span>
-                                    </ActionButton>
-                                    {isTagEditorOpen && (
-                                        <TagListEditor placement="below" tags={selectedNote.tags} onAdd={handleAddTag} onRemove={handleRemoveTag} onClose={() => setIsTagEditorOpen(false)} />
-                                    )}
-                                </div>
-                            )}
-                        </div>
+        <section className="note-editor" aria-label="Note editor" onKeyDown={handleEditorKeyDown}>
+            <header className="note-editor__topbar">
+                {onBack && (
+                    <ActionButton variant="icon" className="note-editor__back" aria-label="Back to notes" onClick={onBack}>
+                        <UiIcon icon={LuChevronLeft} />
+                    </ActionButton>
+                )}
+                <nav className="note-editor__crumbs" aria-label="Note location">
+                    <span className="note-editor__crumb">
+                        <UiIcon icon={visibilityIcon} />
+                        <span>{statusLabel}</span>
+                    </span>
+                    <UiIcon icon={LuChevronRight} className="note-editor__crumb-separator" />
+                    <span className="note-editor__crumb-title">{selectedNote.title || 'Untitled'}</span>
+                </nav>
+                {!readOnly && (
+                    <div className="note-editor__actions">
+                        <span
+                            className={contentLength > CONTENT_LIMIT ? 'note-editor__count note-editor__count--over' : 'note-editor__count'}
+                            title={`${wordCount} ${wordCount === 1 ? 'word' : 'words'}`}
+                            aria-live="polite"
+                        >
+                            {contentLength} / {CONTENT_LIMIT}
+                        </span>
+                        <ActionButton variant="icon" aria-label="Delete note" title="Delete note" onClick={handleDelete}>
+                            <UiIcon icon={LuTrash2} />
+                        </ActionButton>
+                        <ActionButton
+                            type="button"
+                            variant="save"
+                            className="note-editor__save"
+                            title={`Save note · ${formatShortcut(SAVE_SHORTCUT)}`}
+                            aria-keyshortcuts="Control+S Meta+S"
+                            aria-busy={isSaving}
+                            disabled={isSaving}
+                            onClick={handleSave}
+                        >
+                            {isSaving ? 'Saving…' : 'Save note'}
+                        </ActionButton>
                     </div>
-                </div>
+                )}
             </header>
 
             {!readOnly && (
-                <NoteFormattingToolbar
-                    content={selectedNote.content}
-                    onFormat={applyFormat}
-                    onSave={handleSave}
-                    onDelete={handleDelete}
-                />
+                <NoteFormattingToolbar onFormat={applyFormat} activeFormats={activeFormats} />
             )}
 
-            <MultilineTextInput
-                ref={textareaRef}
-                value={selectedNote.content}
-                readOnly={readOnly}
-                onChange={handleContentChange}
-                aria-label="Note content"
-            />
+            <div className="note-editor__scroll">
+                <div className="note-editor__document">
+                    <TextInput
+                        variant="transparent"
+                        className="note-editor__title"
+                        value={selectedNote.title}
+                        readOnly={readOnly}
+                        onChange={handleTitleChange}
+                        placeholder="Untitled"
+                        aria-label="Note title"
+                    />
+
+                    {(byline || createdAt) && (
+                        <p className="note-editor__byline">
+                            {byline && (
+                                <>
+                                    <ProfileAvatar initial={bylineInitial || null} />
+                                    <span className="note-editor__byline-owner">{byline}</span>
+                                </>
+                            )}
+                            {byline && createdAt && <span aria-hidden="true">·</span>}
+                            {createdAt && <span>Created {createdAt}</span>}
+                        </p>
+                    )}
+
+                    {(!readOnly || tags.length > 0) && (
+                        <ul className="note-editor__properties" aria-label="Note properties">
+                            {!readOnly && (
+                                <li className="note-editor__property">
+                                    {canChooseVisibility ? (
+                                        <>
+                                            <button
+                                                type="button"
+                                                className="note-editor__chip"
+                                                aria-haspopup="listbox"
+                                                aria-expanded={isVisibilityOpen}
+                                                aria-label={`Visibility: ${visibilityLabel}`}
+                                                onClick={() => setIsVisibilityOpen(open => !open)}
+                                            >
+                                                <UiIcon icon={visibilityIcon} />
+                                                <span>{visibilityLabel}</span>
+                                                <UiIcon icon={IoChevronDownOutline} className="note-editor__chip-chevron" />
+                                            </button>
+                                            {isVisibilityOpen && (
+                                                <PopoverMenu
+                                                    variant="listbox"
+                                                    label="Visibility"
+                                                    onClose={() => setIsVisibilityOpen(false)}
+                                                    onSelect={handleSelectVisibility}
+                                                    items={[
+                                                        { id: 'PRIVATE', icon: IoLockClosedOutline, label: 'Private', selected: !isShared },
+                                                        { id: 'SHARED', icon: IoPeopleOutline, label: 'Shared', selected: isShared },
+                                                    ]}
+                                                />
+                                            )}
+                                        </>
+                                    ) : (
+                                        <span className="note-editor__chip note-editor__chip--static">
+                                            <UiIcon icon={visibilityIcon} />
+                                            <span>{visibilityLabel}</span>
+                                        </span>
+                                    )}
+                                </li>
+                            )}
+
+                            {showRecipient && (
+                                <li className="note-editor__property">
+                                    <button
+                                        type="button"
+                                        className={`note-editor__chip ${recipientCode ? 'note-editor__chip--recipient' : 'note-editor__chip--dashed'}`}
+                                        aria-haspopup="dialog"
+                                        aria-expanded={isRecipientOpen}
+                                        onClick={() => setIsRecipientOpen(open => !open)}
+                                    >
+                                        <UiIcon icon={IoPaperPlaneOutline} />
+                                        <span className="note-editor__chip-label">{recipientCode || 'Add recipient'}</span>
+                                    </button>
+                                    {isRecipientOpen && (
+                                        <NoteRecipientEditor
+                                            publicCode={recipientCode}
+                                            lockerPassword={selectedNote.recipientLockerPassword}
+                                            onPublicCodeChange={handlePublicCodeChange}
+                                            onLockerPasswordChange={handleLockerPasswordChange}
+                                            onClose={() => setIsRecipientOpen(false)}
+                                        />
+                                    )}
+                                </li>
+                            )}
+
+                            {tags.map(tag => (
+                                <li key={tag} className="note-editor__property">
+                                    <RemovableTag>{tag}</RemovableTag>
+                                </li>
+                            ))}
+
+                            {!readOnly && (
+                                <li className="note-editor__property">
+                                    <button
+                                        type="button"
+                                        className="note-editor__chip note-editor__chip--dashed"
+                                        aria-haspopup="dialog"
+                                        aria-expanded={isTagEditorOpen}
+                                        onClick={() => setIsTagEditorOpen(open => !open)}
+                                    >
+                                        <UiIcon icon={LuTag} />
+                                        <span>Add tag</span>
+                                    </button>
+                                    {isTagEditorOpen && (
+                                        <TagListEditor placement="below" tags={tags} onAdd={handleAddTag} onRemove={handleRemoveTag} onClose={() => setIsTagEditorOpen(false)} />
+                                    )}
+                                </li>
+                            )}
+                        </ul>
+                    )}
+
+                    <MarkdownEditor
+                        ref={editorRef}
+                        value={selectedNote.content}
+                        readOnly={readOnly}
+                        onChange={handleContentChange}
+                        onActiveFormatsChange={setActiveFormats}
+                        placeholder={readOnly ? undefined : 'Start writing…'}
+                        aria-label="Note content"
+                    />
+                </div>
+            </div>
+
         </section>
     );
 }
@@ -337,4 +349,5 @@ NoteEditorPanel.propTypes = {
     onSelectedNoteChange: PropTypes.func.isRequired,
     saveNote: PropTypes.func.isRequired,
     deleteNote: PropTypes.func.isRequired,
+    onBack: PropTypes.func,
 };

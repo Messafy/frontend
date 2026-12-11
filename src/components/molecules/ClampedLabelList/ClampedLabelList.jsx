@@ -1,14 +1,34 @@
 import './ClampedLabelList.scss'
 import PropTypes from 'prop-types'
-import { Children } from 'react'
+import { Children, useId, useState } from 'react'
+import { IoChevronDown, IoChevronUp } from 'react-icons/io5'
+import IconTextLabel from '../../atoms/IconTextLabel/IconTextLabel.jsx'
 
 export default function ClampedLabelList({ children, maxLength = 5 }) {
+    const [expanded, setExpanded] = useState(false)
+    const listId = useId()
     const labels = Children.toArray(children)
+    const hiddenCount = labels.length - maxLength
+    const visibleLabels = expanded || hiddenCount <= 0 ? labels : labels.slice(0, maxLength)
 
     return (
-        <div className='collection-labels'>
-            {labels.slice(0, maxLength)}
-        </div>
+        <ul className='collection-labels' id={listId}>
+            {visibleLabels.map(label => (
+                <li key={label.key}>{label}</li>
+            ))}
+            {hiddenCount > 0 && (
+                <li>
+                    <IconTextLabel
+                        className='collection-labels__more'
+                        icon={expanded ? IoChevronUp : IoChevronDown}
+                        text={expanded ? 'Show less' : `Show ${hiddenCount} more`}
+                        aria-expanded={expanded}
+                        aria-controls={listId}
+                        onClick={() => setExpanded(isExpanded => !isExpanded)}
+                    />
+                </li>
+            )}
+        </ul>
     )
 }
 

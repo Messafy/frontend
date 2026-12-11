@@ -3,8 +3,7 @@
 .register-form {
     @include auth-form;
 
-    &__notice {
-        margin-top: -2px;
-        line-height: 1.45;
+    &__locker-icon.icon {
+        color: $color-accent;
     }
 }

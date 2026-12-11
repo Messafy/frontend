@@ -2,7 +2,7 @@
 export default class Note {
     constructor({
         id = null,
-        title = 'Undefined Note',
+        title = '',
         content = '',
         type = 'PRIVATE',
         originalType,

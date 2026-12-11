@@ -49,11 +49,17 @@
 
     @include icon-size($icon-size);
 
-    &:hover,
     &:focus-visible {
         color: $color-text-primary;
         background-color: $color-ghost-hover;
         outline: none;
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            color: $color-text-primary;
+            background-color: $color-ghost-hover;
+        }
     }
 }
 
@@ -61,6 +67,28 @@
     background-color: $color-popover;
     @include soft-border($border, $radius-xl);
     box-shadow: $shadow-xl;
+}
+
+@mixin popover-arrow($side: top, $offset: $spacing-16, $border: $color-border) {
+    &::before {
+        content: '';
+        position: absolute;
+        left: $offset;
+        width: 9px;
+        height: 9px;
+        background-color: $color-popover;
+        transform: rotate(45deg);
+
+        @if $side == top {
+            top: -5px;
+            border-top: 1px solid $border;
+            border-left: 1px solid $border;
+        } @else {
+            bottom: -5px;
+            border-right: 1px solid $border;
+            border-bottom: 1px solid $border;
+        }
+    }
 }
 
 @mixin scrollbar-thin($thumb: $zinc-800, $thumb-hover: $zinc-700, $width: 6px) {
@@ -111,8 +139,10 @@
     font-weight: $font-weight-semibold;
     border-radius: $radius-md;
 
-    &:hover:not(:disabled) {
-        background-color: $bg-hover;
+    @media (hover: hover) {
+        &:hover:not(:disabled) {
+            background-color: $bg-hover;
+        }
     }
 }
 
