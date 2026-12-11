@@ -11,4 +11,9 @@ const meta = {
 export default meta
 
 export const Default = {}
-export const WithoutTitle = { args: { title: undefined } }
+export const VerificationEmail = {
+  args: {
+    title: 'Verification email sent',
+    children: <>Check <strong>ana@messafy.app</strong> for a link to activate your account.</>,
+  },
+}

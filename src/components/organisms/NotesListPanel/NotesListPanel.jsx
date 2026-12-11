@@ -1,7 +1,8 @@
 import PropTypes from 'prop-types'
-import { memo, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { IoAdd } from 'react-icons/io5'
 import { IoSearch } from 'react-icons/io5'
+import { LuMenu, LuX } from 'react-icons/lu'
 import UiIcon from '../../atoms/UiIcon/UiIcon.jsx'
 import TextInput from '../../atoms/TextInput/TextInput.jsx'
 import StyledText from '../../atoms/StyledText/StyledText.jsx'
@@ -11,9 +12,13 @@ import NoteCard from '../NoteCard/NoteCard.jsx'
 import './NotesListPanel.scss'
 
 import NoteModel from '../../../models/Note.js'
+import { MODIFIER_LABEL, getShortcutKey } from '../../../utils/noteShortcuts.js'
 
-function NotesListPanel({ title, notes, selectedNoteId, accountId, onSelectNote, onCreateNote, onTogglePin }) {
+const SEARCH_SHORTCUT_KEY = 'k'
+
+function NotesListPanel({ title, notes, selectedNoteId, accountId, onSelectNote, onCreateNote, onTogglePin, onOpenNavigation }) {
     const [searchQuery, setSearchQuery] = useState('')
+    const searchRef = useRef(null)
     const [visibleCount, setVisibleCount] = useState(5)
     const normalizedQuery = searchQuery.trim().toLowerCase()
     const visibleNotes = normalizedQuery
@@ -24,22 +29,54 @@ function NotesListPanel({ title, notes, selectedNoteId, accountId, onSelectNote,
         : notes
     const notesToRender = visibleNotes.slice(0, visibleCount)
     const hasMoreNotes = notesToRender.length < visibleNotes.length
+    const noteCountLabel = `${visibleNotes.length} ${visibleNotes.length === 1 ? 'note' : 'notes'}`
+
+    useEffect(() => {
+        function handleKeyDown(event) {
+            if (getShortcutKey(event) !== SEARCH_SHORTCUT_KEY) {
+                return
+            }
+            event.preventDefault()
+            searchRef.current?.focus()
+            searchRef.current?.select()
+        }
+        document.addEventListener('keydown', handleKeyDown)
+        return () => document.removeEventListener('keydown', handleKeyDown)
+    }, [])
+
+    function handleSearchKeyDown(event) {
+        if (event.key === 'Escape' && searchQuery) {
+            event.preventDefault()
+            setSearchQuery('')
+        }
+    }
 
     return (
         <section className='note-list' aria-labelledby='note-list-title'>
             <header className='note-list__header'>
                 <div className='note-list__header-row'>
+                    {onOpenNavigation && (
+                        <ActionButton
+                            variant='icon'
+                            className='note-list__menu-button'
+                            aria-label='Open navigation'
+                            onClick={onOpenNavigation}
+                        >
+                            <UiIcon icon={LuMenu} />
+                        </ActionButton>
+                    )}
                     <div className='note-list__title'>
                         <StyledText as='h2' size='display' weight='semibold' id='note-list-title'>
                             {title}
                         </StyledText>
                         <StyledText as='span' size='small' color='secondary'>
-                            {visibleNotes.length} notes
+                            {noteCountLabel}
                         </StyledText>
                     </div>
                     <ActionButton
                         icon={IoAdd}
                         className='note-list__new-note-button'
+                        compact
                         onClick={onCreateNote}
                     >
                         New Note
@@ -47,27 +84,56 @@ function NotesListPanel({ title, notes, selectedNoteId, accountId, onSelectNote,
                 </div>
                 <div className='note-list__search'>
                     <TextInput
+                        ref={searchRef}
                         placeholder='Search notes...'
                         aria-label='Search notes'
                         type='search'
                         value={searchQuery}
                         onChange={event => setSearchQuery(event.target.value)}
+                        onKeyDown={handleSearchKeyDown}
                     >
                         <UiIcon icon={IoSearch} />
                     </TextInput>
-                    <kbd>⌘K</kbd>
+                    {searchQuery ? (
+                        <button
+                            type='button'
+                            className='note-list__search-clear'
+                            aria-label='Clear search text'
+                            onClick={() => {
+                                setSearchQuery('')
+                                searchRef.current?.focus()
+                            }}
+                        >
+                            <UiIcon icon={LuX} />
+                        </button>
+                    ) : (
+                        <kbd aria-hidden='true'>{MODIFIER_LABEL}K</kbd>
+                    )}
                 </div>
             </header>
 
             <div className='note-list__items'>
                 {visibleNotes.length === 0 && (
-                    <div className='note-list__empty'>
-                        <StyledText as='p' size='body' color='secondary'>
-                            No notes yet.
-                        </StyledText>
-                        <StyledText as='p' size='small' color='muted'>
-                            Create a note to get started.
-                        </StyledText>
+                    <div className='note-list__empty' role='status'>
+                        {normalizedQuery ? (
+                            <>
+                                <StyledText as='p' size='body' color='secondary'>
+                                    No notes match “{searchQuery.trim()}”.
+                                </StyledText>
+                                <ActionButton variant='ghost' className='note-list__clear-search' onClick={() => setSearchQuery('')}>
+                                    Clear search
+                                </ActionButton>
+                            </>
+                        ) : (
+                            <>
+                                <StyledText as='p' size='body' color='secondary'>
+                                    No notes yet.
+                                </StyledText>
+                                <StyledText as='p' size='small' color='muted'>
+                                    Create a note to get started.
+                                </StyledText>
+                            </>
+                        )}
                     </div>
                 )}
                 {notesToRender.map((note) => (
@@ -102,6 +168,7 @@ NotesListPanel.propTypes = {
     onSelectNote: PropTypes.func.isRequired,
     onCreateNote: PropTypes.func.isRequired,
     onTogglePin: PropTypes.func,
+    onOpenNavigation: PropTypes.func,
 }
 
 export default memo(NotesListPanel)

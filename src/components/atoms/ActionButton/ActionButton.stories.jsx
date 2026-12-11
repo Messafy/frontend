@@ -20,3 +20,7 @@ export const Ghost = { args: { variant: 'ghost' } }
 export const Icon = { args: { variant: 'icon', children: null, icon: IoAdd, 'aria-label': 'Add' } }
 export const WithIcon = { args: { children: 'Send', icon: IoPaperPlaneOutline } }
 export const Disabled = { args: { disabled: true } }
+export const Compact = {
+  args: { children: 'Save note', icon: IoAdd, variant: 'save', compact: true },
+  parameters: { docs: { description: { story: 'Below 480px only the icon is shown; the label stays available to screen readers.' } } },
+}

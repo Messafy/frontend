@@ -1,0 +1,35 @@
+@use '../../../styles/tokens' as *;
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-8;
+    min-width: 0;
+
+    &__label {
+        display: inline-flex;
+        align-items: center;
+        gap: $spacing-8;
+        width: fit-content;
+        cursor: pointer;
+        @include icon-size($spacing-16);
+    }
+
+    &__description,
+    &__message {
+        margin-top: -2px;
+        line-height: 1.45;
+    }
+
+    &__reveal {
+        @include icon-button($spacing-28, $radius-md, $spacing-16);
+        margin-right: -$spacing-8;
+        color: $color-text-muted;
+
+        @media (pointer: coarse) {
+            width: $spacing-40;
+            height: $spacing-40;
+            margin-right: -$spacing-12;
+        }
+    }
+}

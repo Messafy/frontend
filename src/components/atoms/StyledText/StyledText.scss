@@ -6,6 +6,7 @@
     font-weight: $font-weight-regular;
     line-height: $line-height-body;
     color: inherit;
+    overflow-wrap: break-word;
 
     strong {
         font-weight: $font-weight-semibold;
@@ -27,14 +28,14 @@
 }
 
 .text--size-display {
-    font-size: $font-size-display;
+    font-size: clamp(1.25rem, 1.1rem + 0.8vw, #{$font-size-display});
     letter-spacing: $letter-spacing-display;
 }
 
-.text--size-h2 { font-size: $font-size-h2; }
+.text--size-h2 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, #{$font-size-h2}); }
 
 .text--size-h1 {
-    font-size: $font-size-h1;
+    font-size: clamp(1.625rem, 1.2rem + 2vw, #{$font-size-h1});
     letter-spacing: $letter-spacing-display;
 }
 
