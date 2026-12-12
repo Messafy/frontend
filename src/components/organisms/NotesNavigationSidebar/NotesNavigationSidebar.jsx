@@ -113,7 +113,7 @@ function NotesNavigationSidebar({ activeFilter, onSelectFilter, account, counts 
             <aside className={isOpen ? 'sidebar sidebar--open' : 'sidebar'}>
                 <div className='sidebar__content'>
                     <a className='sidebar__brand' href={LANDING_URL} aria-label='Messafy home'>
-                        <img className='sidebar__logo' src='/messafy_logo.webp' alt='' width='92' height='22' />
+                        <img className='sidebar__logo' src='/messafy_logo.webp' alt='' width='91' height='22' />
                     </a>
 
                     <nav className='sidebar__nav' aria-label='Notes navigation'>
