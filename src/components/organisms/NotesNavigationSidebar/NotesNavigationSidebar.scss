@@ -66,8 +66,7 @@ $sidebar-drawer-width: 280px;
 
         &--active,
         &--active:hover {
-            border-color: rgba($color-accent, 0.45);
-            background-color: transparent;
+            background-color: $color-selected;
             color: $color-text-primary;
 
             .icon {
