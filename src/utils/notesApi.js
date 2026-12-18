@@ -1,5 +1,6 @@
 import Note from '../models/Note.js'
 import { API_URL } from './apiUrl.js'
+import i18n from '../i18n/index.js'
 
 function authHeaders(token) {
     return { Authorization: `Bearer ${token}` }
@@ -34,7 +35,7 @@ export async function fetchNotes(token, accountId, signal) {
 
 function buildSaveRequest(note) {
     const body = {
-        title: note.title.trim() || 'Untitled',
+        title: note.title.trim() || i18n.t('common.untitled'),
         content: note.content,
         tags: note.tags,
     }

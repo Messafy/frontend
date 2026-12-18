@@ -1,13 +1,5 @@
 export const FILTER_IDS = ['all', 'pinned', 'trash', 'inbox', 'sent']
 
-export const FILTER_TITLES = {
-    all: 'All Notes',
-    pinned: 'Pinned',
-    sent: 'Sent',
-    inbox: 'Inbox',
-    trash: 'Trash',
-}
-
 /*
  * Each sidebar filter is a view of the same list of notes, based on how the
  * note relates to the current user: their own private notes, notes they sent

@@ -5,14 +5,9 @@ import UiIcon from '../../atoms/UiIcon/UiIcon.jsx'
 import Note from '../../../models/Note.js'
 import { SAVE_SHORTCUT, formatShortcut } from '../../../utils/noteShortcuts.js'
 import { getNoteVisibility } from './noteVisibility.js'
+import { useTranslation } from 'react-i18next'
 
 const CONTENT_LIMIT = 1000
-
-const READ_ONLY_LABELS = {
-    deleted: 'Deleted',
-    received: 'Received',
-    sent: 'Sent',
-}
 
 function countWords(text) {
     return text
@@ -27,26 +22,32 @@ function countWords(text) {
  * when the note can be edited: the character counter, delete and save.
  */
 export default function NoteEditorTopbar({ note, readOnlyReason, isSaving, onBack, onDelete, onSave }) {
+    const { t } = useTranslation()
     const readOnly = Boolean(readOnlyReason)
     const visibility = getNoteVisibility(note)
-    const statusLabel = READ_ONLY_LABELS[readOnlyReason] ?? visibility.label
+    const statusLabel = t(readOnlyReason ? `access.${readOnlyReason}` : visibility.label)
     const contentLength = note.content.trim().length
     const wordCount = countWords(note.content)
 
     return (
         <header className='note-editor__topbar'>
             {onBack && (
-                <ActionButton variant='icon' className='note-editor__back' aria-label='Back to notes' onClick={onBack}>
+                <ActionButton
+                    variant='icon'
+                    className='note-editor__back'
+                    aria-label={t('editor.back')}
+                    onClick={onBack}
+                >
                     <UiIcon icon={LuChevronLeft} />
                 </ActionButton>
             )}
-            <nav className='note-editor__crumbs' aria-label='Note location'>
+            <nav className='note-editor__crumbs' aria-label={t('editor.location')}>
                 <span className='note-editor__crumb'>
                     <UiIcon icon={visibility.icon} />
                     <span>{statusLabel}</span>
                 </span>
                 <UiIcon icon={LuChevronRight} className='note-editor__crumb-separator' />
-                <span className='note-editor__crumb-title'>{note.title || 'Untitled'}</span>
+                <span className='note-editor__crumb-title'>{note.title || t('common.untitled')}</span>
             </nav>
             {!readOnly && (
                 <div className='note-editor__actions'>
@@ -56,25 +57,30 @@ export default function NoteEditorTopbar({ note, readOnlyReason, isSaving, onBac
                                 ? 'note-editor__count note-editor__count--over'
                                 : 'note-editor__count'
                         }
-                        title={`${wordCount} ${wordCount === 1 ? 'word' : 'words'}`}
+                        title={t('editor.words', { count: wordCount })}
                         aria-live='polite'
                     >
                         {contentLength} / {CONTENT_LIMIT}
                     </span>
-                    <ActionButton variant='icon' aria-label='Delete note' title='Delete note' onClick={onDelete}>
+                    <ActionButton
+                        variant='icon'
+                        aria-label={t('editor.delete')}
+                        title={t('editor.delete')}
+                        onClick={onDelete}
+                    >
                         <UiIcon icon={LuTrash2} />
                     </ActionButton>
                     <ActionButton
                         type='button'
                         variant='save'
                         className='note-editor__save'
-                        title={`Save note · ${formatShortcut(SAVE_SHORTCUT)}`}
+                        title={`${t('editor.save')} · ${formatShortcut(SAVE_SHORTCUT)}`}
                         aria-keyshortcuts='Control+S Meta+S'
                         aria-busy={isSaving}
                         disabled={isSaving}
                         onClick={onSave}
                     >
-                        {isSaving ? 'Saving…' : 'Save note'}
+                        {isSaving ? t('editor.saving') : t('editor.save')}
                     </ActionButton>
                 </div>
             )}

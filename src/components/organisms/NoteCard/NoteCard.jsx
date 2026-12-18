@@ -9,6 +9,7 @@ import NoteAccessTypeIndicator from '../../atoms/NoteAccessTypeIndicator/NoteAcc
 import { MdOutlinePushPin, MdPushPin } from 'react-icons/md'
 import { noteExcerpt } from '../../../utils/markdownText.js'
 import './NoteCard.scss'
+import { useTranslation } from 'react-i18next'
 
 export default function NoteCard({
     date,
@@ -26,6 +27,7 @@ export default function NoteCard({
     onTogglePin,
 }) {
     const excerpt = noteExcerpt(content, title).slice(0, 300)
+    const { t } = useTranslation()
     const relationship =
         type === 'PRIVATE' ? 'private' : ownerId === accountId ? 'sent' : sharedWith === accountId ? 'inbox' : 'shared'
     // Deleted notes cannot be pinned and unrendered cards never get the pin button.
@@ -53,8 +55,8 @@ export default function NoteCard({
                 <button
                     type='button'
                     className={pinned ? 'note__pin note__pin--active' : 'note__pin'}
-                    aria-label={pinned ? 'Unpin note' : 'Pin note'}
-                    title={pinned ? 'Unpin note' : 'Pin note'}
+                    aria-label={pinned ? t('list.unpin') : t('list.pin')}
+                    title={pinned ? t('list.unpin') : t('list.pin')}
                     aria-pressed={pinned}
                     onClick={event => {
                         event.stopPropagation()
@@ -74,7 +76,7 @@ export default function NoteCard({
                 </StyledText>
             ) : (
                 <StyledText as='p' size='body' color='muted' className='note__excerpt note__excerpt--empty'>
-                    No content yet
+                    {t('list.noContent')}
                 </StyledText>
             )}
             <TagList maxLength={3}>

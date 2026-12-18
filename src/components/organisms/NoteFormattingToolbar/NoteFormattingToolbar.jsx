@@ -23,29 +23,30 @@ import {
 } from 'react-icons/lu'
 import { FORMAT_SHORTCUTS, formatShortcut, getAriaKeyShortcuts } from '../../../utils/noteShortcuts.js'
 import './NoteFormattingToolbar.scss'
+import { useTranslation } from 'react-i18next'
 
 const BLOCK_TYPES = [
-    { id: 'paragraph', icon: LuPilcrow, label: 'Text' },
-    { id: 'heading1', icon: LuHeading1, label: 'Heading 1' },
-    { id: 'heading2', icon: LuHeading2, label: 'Heading 2' },
-    { id: 'heading3', icon: LuHeading3, label: 'Heading 3' },
+    { id: 'paragraph', icon: LuPilcrow, label: 'toolbar.paragraph' },
+    { id: 'heading1', icon: LuHeading1, label: 'toolbar.heading1' },
+    { id: 'heading2', icon: LuHeading2, label: 'toolbar.heading2' },
+    { id: 'heading3', icon: LuHeading3, label: 'toolbar.heading3' },
 ]
 
 const ACTION_GROUPS = [
     [
-        { id: 'bold', icon: LuBold, label: 'Bold' },
-        { id: 'italic', icon: LuItalic, label: 'Italic' },
-        { id: 'underline', icon: LuUnderline, label: 'Underline' },
-        { id: 'strike', icon: LuStrikethrough, label: 'Strikethrough' },
-        { id: 'code', icon: LuCode, label: 'Inline code' },
+        { id: 'bold', icon: LuBold, label: 'toolbar.bold' },
+        { id: 'italic', icon: LuItalic, label: 'toolbar.italic' },
+        { id: 'underline', icon: LuUnderline, label: 'toolbar.underline' },
+        { id: 'strike', icon: LuStrikethrough, label: 'toolbar.strike' },
+        { id: 'code', icon: LuCode, label: 'toolbar.code' },
     ],
     [
-        { id: 'bullet', icon: LuList, label: 'Bulleted list' },
-        { id: 'ordered', icon: LuListOrdered, label: 'Numbered list' },
-        { id: 'task', icon: LuListChecks, label: 'Task list' },
-        { id: 'quote', icon: LuTextQuote, label: 'Quote' },
-        { id: 'codeBlock', icon: LuSquareCode, label: 'Code block' },
-        { id: 'divider', icon: LuMinus, label: 'Divider', toggle: false },
+        { id: 'bullet', icon: LuList, label: 'toolbar.bullet' },
+        { id: 'ordered', icon: LuListOrdered, label: 'toolbar.ordered' },
+        { id: 'task', icon: LuListChecks, label: 'toolbar.task' },
+        { id: 'quote', icon: LuTextQuote, label: 'toolbar.quote' },
+        { id: 'codeBlock', icon: LuSquareCode, label: 'toolbar.codeBlock' },
+        { id: 'divider', icon: LuMinus, label: 'toolbar.divider', toggle: false },
     ],
 ]
 
@@ -69,6 +70,7 @@ function keepEditorSelection(event) {
 export default function NoteFormattingToolbar({ onFormat, activeFormats = [], className = '' }) {
     const [focusedItem, setFocusedItem] = useState('blockType')
     const [isBlockMenuOpen, setIsBlockMenuOpen] = useState(false)
+    const { t } = useTranslation()
     const active = new Set(activeFormats)
     const currentBlock = BLOCK_TYPES.find(type => active.has(type.id)) ?? BLOCK_TYPES[0]
 
@@ -108,7 +110,7 @@ export default function NoteFormattingToolbar({ onFormat, activeFormats = [], cl
         <div
             className={['note-editor-toolbar', className].filter(Boolean).join(' ')}
             role='toolbar'
-            aria-label='Note formatting'
+            aria-label={t('toolbar.label')}
             onKeyDown={handleKeyDown}
         >
             <div className='note-editor-toolbar__block'>
@@ -117,25 +119,25 @@ export default function NoteFormattingToolbar({ onFormat, activeFormats = [], cl
                     className='note-editor-toolbar__block-button'
                     aria-haspopup='listbox'
                     aria-expanded={isBlockMenuOpen}
-                    aria-label={`Block type: ${currentBlock.label}`}
+                    aria-label={t('toolbar.blockTypeValue', { value: t(currentBlock.label) })}
                     onClick={() => setIsBlockMenuOpen(open => !open)}
                     {...itemProps('blockType')}
                 >
                     <UiIcon icon={currentBlock.icon} />
-                    <span>{currentBlock.label}</span>
+                    <span>{t(currentBlock.label)}</span>
                     <UiIcon icon={LuChevronDown} className='note-editor-toolbar__block-chevron' />
                 </button>
                 {isBlockMenuOpen && (
                     <PopoverMenu
                         variant='listbox'
-                        label='Block type'
+                        label={t('toolbar.blockType')}
                         className='note-editor-toolbar__menu'
                         onClose={() => setIsBlockMenuOpen(false)}
                         onSelect={handleSelectBlock}
                         items={BLOCK_TYPES.map(type => ({
                             id: type.id,
                             icon: type.icon,
-                            label: type.label,
+                            label: t(type.label),
                             selected: type.id === currentBlock.id,
                             className: `note-editor-toolbar__menu-option--${type.id}`,
                         }))}
@@ -158,10 +160,10 @@ export default function NoteFormattingToolbar({ onFormat, activeFormats = [], cl
                                         ? 'note-editor-toolbar__action note-editor-toolbar__action--active'
                                         : 'note-editor-toolbar__action'
                                 }
-                                aria-label={action.label}
+                                aria-label={t(action.label)}
                                 aria-pressed={isToggle ? active.has(action.id) : undefined}
                                 aria-keyshortcuts={shortcut ? getAriaKeyShortcuts(shortcut) : undefined}
-                                title={withShortcut(action.label, shortcut)}
+                                title={withShortcut(t(action.label), shortcut)}
                                 onClick={() => onFormat(action.id)}
                                 {...itemProps(action.id)}
                             >

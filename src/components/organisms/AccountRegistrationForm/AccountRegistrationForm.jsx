@@ -5,6 +5,7 @@ import ActionButton from '../../atoms/ActionButton/ActionButton.jsx'
 import UiIcon from '../../atoms/UiIcon/UiIcon.jsx'
 import StyledText from '../../atoms/StyledText/StyledText.jsx'
 import './AccountRegistrationForm.scss'
+import { useTranslation } from 'react-i18next'
 
 export default function AccountRegistrationForm({
     email,
@@ -20,13 +21,14 @@ export default function AccountRegistrationForm({
     loading = false,
     errors,
 }) {
+    const { t } = useTranslation()
     return (
         <form className='register-form' noValidate aria-busy={loading} onSubmit={onSubmit}>
             <FormField
-                label='Email address'
+                label={t('auth.email')}
                 type='email'
                 icon={IoMailOutline}
-                placeholder='you@example.com'
+                placeholder={t('auth.emailPlaceholder')}
                 autoComplete='email'
                 inputMode='email'
                 required
@@ -38,12 +40,12 @@ export default function AccountRegistrationForm({
             />
 
             <FormField
-                label='Password'
+                label={t('auth.password')}
                 type='password'
                 icon={IoLockClosedOutline}
                 placeholder='••••••••'
                 autoComplete='new-password'
-                hint='8–128 characters, with a number and a symbol'
+                hint={t('auth.register.passwordHint')}
                 required
                 value={password}
                 onValueChange={onPasswordChange}
@@ -53,7 +55,7 @@ export default function AccountRegistrationForm({
             />
 
             <FormField
-                label='Confirm password'
+                label={t('auth.register.confirmPassword')}
                 type='password'
                 icon={IoKeyOutline}
                 placeholder='••••••••'
@@ -70,14 +72,14 @@ export default function AccountRegistrationForm({
                 label={
                     <>
                         <UiIcon icon={IoShieldCheckmarkOutline} className='register-form__locker-icon' />
-                        Locker password
+                        {t('auth.register.lockerPassword')}
                     </>
                 }
-                description='Keep your locker password safe. You’ll need it to receive shared notes from other people.'
-                hint='8–64 characters, no spaces'
+                description={t('auth.register.lockerDescription')}
+                hint={t('auth.register.lockerHint')}
                 type='password'
                 icon={IoKeyOutline}
-                placeholder='Choose a password to keep safe'
+                placeholder={t('auth.register.lockerPlaceholder')}
                 autoComplete='off'
                 required
                 value={lockerPassword}
@@ -94,7 +96,7 @@ export default function AccountRegistrationForm({
             )}
 
             <ActionButton type='submit' disabled={loading}>
-                {loading ? 'Creating account…' : 'Create account'}
+                {loading ? t('auth.register.submitting') : t('auth.register.submit')}
             </ActionButton>
         </form>
     )

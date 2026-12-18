@@ -8,11 +8,13 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../context/authContext.js'
 import Note from '../../../models/Note.js'
 import { useNotes } from './useNotes.js'
-import { FILTER_TITLES, countNotesByFilter, getReadOnlyReason, getVisibleNotes } from './noteFilters.js'
+import { countNotesByFilter, getReadOnlyReason, getVisibleNotes } from './noteFilters.js'
+import { useTranslation } from 'react-i18next'
 
 export default function NotesWorkspacePage() {
     const { session, logout } = useAuth()
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const [isNavigationOpen, setIsNavigationOpen] = useState(false)
     const [selectedNote, setSelectedNote] = useState(null)
     const [activeFilter, setActiveFilter] = useState('all')
@@ -98,7 +100,7 @@ export default function NotesWorkspacePage() {
                 onClose={closeNavigation}
             />
             <NotesListPanel
-                title={FILTER_TITLES[activeFilter]}
+                title={t(`filters.${activeFilter}`)}
                 notes={visibleNotes}
                 selectedNoteId={selectedNote?.id}
                 accountId={accountId}

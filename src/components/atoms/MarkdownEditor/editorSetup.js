@@ -4,6 +4,7 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { markdown, markdownKeymap, markdownLanguage } from '@codemirror/lang-markdown'
 import { applyMarkdownFormat } from './formatting/applyMarkdownFormat.js'
 import { markdownPresentation } from './presentation/markdownPresentation.js'
+import i18n from '../../../i18n/index.js'
 
 /*
  * "Mod" means Ctrl on Windows and Linux and Cmd on macOS. These shortcuts get
@@ -40,7 +41,7 @@ export function createEditorExtensions(ariaLabel) {
     return [
         baseExtensions,
         EditorView.contentAttributes.of({
-            'aria-label': ariaLabel ?? 'Markdown editor',
+            'aria-label': ariaLabel ?? i18n.t('markdown.label'),
             'aria-multiline': 'true',
             spellcheck: 'true',
             autocapitalize: 'sentences',

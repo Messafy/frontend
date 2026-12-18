@@ -5,6 +5,7 @@ import UiIcon from '../../atoms/UiIcon/UiIcon.jsx'
 import Popover from '../../atoms/Popover/Popover.jsx'
 import TextInput from '../../atoms/TextInput/TextInput.jsx'
 import './NoteRecipientEditor.scss'
+import { useTranslation } from 'react-i18next'
 
 export default function NoteRecipientEditor({
     publicCode,
@@ -13,6 +14,7 @@ export default function NoteRecipientEditor({
     onLockerPasswordChange,
     onClose,
 }) {
+    const { t } = useTranslation()
     function handleKeyDown(event) {
         if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
             event.preventDefault()
@@ -25,7 +27,7 @@ export default function NoteRecipientEditor({
             className='recipient-editor'
             sheetOnMobile
             onClose={onClose}
-            aria-label='Note recipient'
+            aria-label={t('recipient.label')}
             onKeyDown={handleKeyDown}
         >
             <div className='recipient-editor__field'>
@@ -33,8 +35,8 @@ export default function NoteRecipientEditor({
                     variant='transparent'
                     value={publicCode}
                     onChange={onPublicCodeChange}
-                    placeholder='Recipient public code'
-                    aria-label='Recipient public code'
+                    placeholder={t('recipient.publicCode')}
+                    aria-label={t('recipient.publicCode')}
                     maxLength={12}
                     pattern='[A-Za-z0-9_-]{12}'
                     autoFocus
@@ -48,8 +50,8 @@ export default function NoteRecipientEditor({
                     type='password'
                     value={lockerPassword}
                     onChange={onLockerPasswordChange}
-                    placeholder='Locker password'
-                    aria-label='Recipient locker password'
+                    placeholder={t('recipient.lockerPassword')}
+                    aria-label={t('recipient.lockerPasswordLabel')}
                     minLength={8}
                     maxLength={64}
                     data-form-type='other'
@@ -60,7 +62,7 @@ export default function NoteRecipientEditor({
             </div>
             <p className='recipient-editor__notice'>
                 <UiIcon icon={IoInformationCircleOutline} />
-                <span>Once sent, this note can’t be edited.</span>
+                <span>{t('recipient.notice')}</span>
             </p>
         </Popover>
     )

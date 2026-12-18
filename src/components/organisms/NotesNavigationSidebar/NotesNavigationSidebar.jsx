@@ -12,16 +12,17 @@ import { LuCheck, LuChevronsUpDown, LuCopy, LuLogOut } from 'react-icons/lu'
 import { MdOutlinePushPin } from 'react-icons/md'
 import './NotesNavigationSidebar.scss'
 import PropTypes from 'prop-types'
+import { useTranslation } from 'react-i18next'
 
 const MY_NOTES_FILTERS = [
-    { id: 'all', icon: IoDocumentTextOutline, text: 'All notes' },
-    { id: 'pinned', icon: MdOutlinePushPin, text: 'Pinned' },
-    { id: 'trash', icon: IoTrashOutline, text: 'Trash' },
+    { id: 'all', icon: IoDocumentTextOutline, text: 'filters.all' },
+    { id: 'pinned', icon: MdOutlinePushPin, text: 'filters.pinned' },
+    { id: 'trash', icon: IoTrashOutline, text: 'filters.trash' },
 ]
 
 const SHARED_FILTERS = [
-    { id: 'inbox', icon: IoMailOutline, text: 'Inbox' },
-    { id: 'sent', icon: IoPaperPlaneOutline, text: 'Sent' },
+    { id: 'inbox', icon: IoMailOutline, text: 'filters.inbox' },
+    { id: 'sent', icon: IoPaperPlaneOutline, text: 'filters.sent' },
 ]
 
 const COPIED_FEEDBACK_MS = 1500
@@ -37,7 +38,8 @@ function NotesNavigationSidebar({
 }) {
     const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false)
     const [isCopied, setIsCopied] = useState(false)
-    const email = account?.email ?? 'Account'
+    const { t } = useTranslation()
+    const email = account?.email ?? t('sidebar.account')
     const publicCode = account?.publicCode
 
     useEffect(() => {
@@ -90,12 +92,14 @@ function NotesNavigationSidebar({
                   {
                       id: 'copy',
                       icon: isCopied ? LuCheck : LuCopy,
-                      label: <span aria-live='polite'>{isCopied ? 'Copied' : 'Copy public code'}</span>,
+                      label: (
+                          <span aria-live='polite'>{isCopied ? t('sidebar.copied') : t('sidebar.copyPublicCode')}</span>
+                      ),
                   },
               ]
             : []),
         ...(publicCode && onLogout ? [{ type: 'separator' }] : []),
-        ...(onLogout ? [{ id: 'logout', icon: LuLogOut, label: 'Log out' }] : []),
+        ...(onLogout ? [{ id: 'logout', icon: LuLogOut, label: t('sidebar.logout') }] : []),
     ]
 
     function renderFilter(filter) {
@@ -108,7 +112,7 @@ function NotesNavigationSidebar({
                 key={filter.id}
                 className={isActive ? 'label--active' : ''}
                 icon={filter.icon}
-                text={filter.text}
+                text={t(filter.text)}
                 trailing={isInboxBadge ? <span className='sidebar__badge'>{count}</span> : (count ?? null)}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onSelectFilter(filter.id)}
@@ -121,14 +125,14 @@ function NotesNavigationSidebar({
             {isOpen && <div className='sidebar__backdrop' onClick={onClose} aria-hidden='true' />}
             <aside className={isOpen ? 'sidebar sidebar--open' : 'sidebar'}>
                 <div className='sidebar__content'>
-                    <a className='sidebar__brand' href={LANDING_URL} aria-label='Messafy home'>
+                    <a className='sidebar__brand' href={LANDING_URL} aria-label={t('sidebar.home')}>
                         <img className='sidebar__logo' src='/messafy_logo.webp' alt='' width='91' height='22' />
                     </a>
 
-                    <nav className='sidebar__nav' aria-label='Notes navigation'>
+                    <nav className='sidebar__nav' aria-label={t('sidebar.navigation')}>
                         <ClampedLabelList maxLength={3}>{MY_NOTES_FILTERS.map(renderFilter)}</ClampedLabelList>
 
-                        <SidebarMenuSection title='Shared'>
+                        <SidebarMenuSection title={t('sidebar.shared')}>
                             <ClampedLabelList maxLength={3}>{SHARED_FILTERS.map(renderFilter)}</ClampedLabelList>
                         </SidebarMenuSection>
                     </nav>
@@ -136,7 +140,7 @@ function NotesNavigationSidebar({
                     <div className='sidebar__bottom'>
                         {isAccountMenuOpen && (
                             <PopoverMenu
-                                label='Account'
+                                label={t('sidebar.account')}
                                 placement='top'
                                 align='stretch'
                                 className='sidebar__menu'
@@ -145,7 +149,7 @@ function NotesNavigationSidebar({
                                 header={
                                     publicCode && (
                                         <>
-                                            <span>Public code</span>
+                                            <span>{t('sidebar.publicCode')}</span>
                                             <code>{publicCode}</code>
                                         </>
                                     )
@@ -166,7 +170,7 @@ function NotesNavigationSidebar({
                                     {email}
                                 </StyledText>
                                 <StyledText as='span' size='small' color='muted'>
-                                    {publicCode ?? 'Private account'}
+                                    {publicCode ?? t('sidebar.privateAccount')}
                                 </StyledText>
                             </span>
                             <UiIcon icon={LuChevronsUpDown} className='sidebar__profile-chevron' />

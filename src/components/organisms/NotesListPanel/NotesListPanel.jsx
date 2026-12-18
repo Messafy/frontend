@@ -13,6 +13,7 @@ import './NotesListPanel.scss'
 
 import NoteModel from '../../../models/Note.js'
 import { MODIFIER_LABEL, getShortcutKey } from '../../../utils/noteShortcuts.js'
+import { useTranslation } from 'react-i18next'
 
 const SEARCH_SHORTCUT_KEY = 'k'
 
@@ -27,6 +28,7 @@ function NotesListPanel({
     onOpenNavigation,
 }) {
     const [searchQuery, setSearchQuery] = useState('')
+    const { t } = useTranslation()
     const searchRef = useRef(null)
     const [visibleCount, setVisibleCount] = useState(5)
     const normalizedQuery = searchQuery.trim().toLowerCase()
@@ -39,7 +41,7 @@ function NotesListPanel({
         : notes
     const notesToRender = visibleNotes.slice(0, visibleCount)
     const hasMoreNotes = notesToRender.length < visibleNotes.length
-    const noteCountLabel = `${visibleNotes.length} ${visibleNotes.length === 1 ? 'note' : 'notes'}`
+    const noteCountLabel = t('list.count', { count: visibleNotes.length })
 
     useEffect(() => {
         function handleKeyDown(event) {
@@ -69,7 +71,7 @@ function NotesListPanel({
                         <ActionButton
                             variant='icon'
                             className='note-list__menu-button'
-                            aria-label='Open navigation'
+                            aria-label={t('list.openNavigation')}
                             onClick={onOpenNavigation}
                         >
                             <UiIcon icon={LuMenu} />
@@ -84,14 +86,14 @@ function NotesListPanel({
                         </StyledText>
                     </div>
                     <ActionButton icon={IoAdd} className='note-list__new-note-button' compact onClick={onCreateNote}>
-                        New Note
+                        {t('list.newNote')}
                     </ActionButton>
                 </div>
                 <div className='note-list__search'>
                     <TextInput
                         ref={searchRef}
-                        placeholder='Search notes...'
-                        aria-label='Search notes'
+                        placeholder={t('list.search')}
+                        aria-label={t('list.searchLabel')}
                         type='search'
                         value={searchQuery}
                         onChange={event => setSearchQuery(event.target.value)}
@@ -103,7 +105,7 @@ function NotesListPanel({
                         <button
                             type='button'
                             className='note-list__search-clear'
-                            aria-label='Clear search text'
+                            aria-label={t('list.clearSearchText')}
                             onClick={() => {
                                 setSearchQuery('')
                                 searchRef.current?.focus()
@@ -123,23 +125,23 @@ function NotesListPanel({
                         {normalizedQuery ? (
                             <>
                                 <StyledText as='p' size='body' color='secondary'>
-                                    No notes match “{searchQuery.trim()}”.
+                                    {t('list.noMatches', { query: searchQuery.trim() })}
                                 </StyledText>
                                 <ActionButton
                                     variant='ghost'
                                     className='note-list__clear-search'
                                     onClick={() => setSearchQuery('')}
                                 >
-                                    Clear search
+                                    {t('list.clearSearch')}
                                 </ActionButton>
                             </>
                         ) : (
                             <>
                                 <StyledText as='p' size='body' color='secondary'>
-                                    No notes yet.
+                                    {t('list.empty')}
                                 </StyledText>
                                 <StyledText as='p' size='small' color='muted'>
-                                    Create a note to get started.
+                                    {t('list.emptyHint')}
                                 </StyledText>
                             </>
                         )}
@@ -161,7 +163,7 @@ function NotesListPanel({
                         className='note-list__see-more'
                         onClick={() => setVisibleCount(count => count + 5)}
                     >
-                        See more
+                        {t('list.seeMore')}
                     </ActionButton>
                 )}
             </div>

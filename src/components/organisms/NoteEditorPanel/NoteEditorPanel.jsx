@@ -10,13 +10,15 @@ import NoteEditorTopbar from './NoteEditorTopbar.jsx'
 import NoteByline from './NoteByline.jsx'
 import NotePropertiesBar from './NotePropertiesBar.jsx'
 import './NoteEditorPanel.scss'
+import { useTranslation } from 'react-i18next'
 
 function EmptyEditor() {
+    const { t } = useTranslation()
     return (
-        <section className='note-editor note-editor--empty' aria-label='Note editor'>
+        <section className='note-editor note-editor--empty' aria-label={t('editor.label')}>
             <div className='note-editor__placeholder'>
                 <StyledText as='p' size='body' color='muted'>
-                    Select a note or create a new one.
+                    {t('editor.empty')}
                 </StyledText>
             </div>
         </section>
@@ -46,6 +48,7 @@ export default function NoteEditorPanel({
     const [isSaving, setIsSaving] = useState(false)
     const [activeFormats, setActiveFormats] = useState([])
     const editorRef = useRef(null)
+    const { t } = useTranslation()
 
     if (!selectedNote) {
         return <EmptyEditor />
@@ -74,7 +77,7 @@ export default function NoteEditorPanel({
     }
 
     return (
-        <section className='note-editor' aria-label='Note editor' onKeyDown={handleSaveShortcut}>
+        <section className='note-editor' aria-label={t('editor.label')} onKeyDown={handleSaveShortcut}>
             <NoteEditorTopbar
                 note={selectedNote}
                 readOnlyReason={readOnlyReason}
@@ -99,8 +102,8 @@ export default function NoteEditorPanel({
                         value={selectedNote.title}
                         readOnly={readOnly}
                         onChange={event => onSelectedNoteChange(selectedNote.withTitle(event.target.value))}
-                        placeholder='Untitled'
-                        aria-label='Note title'
+                        placeholder={t('common.untitled')}
+                        aria-label={t('editor.title')}
                     />
 
                     <NoteByline note={selectedNote} accountId={accountId} accountEmail={accountEmail} />
@@ -118,8 +121,8 @@ export default function NoteEditorPanel({
                         readOnly={readOnly}
                         onChange={content => onSelectedNoteChange(selectedNote.withContent(content))}
                         onActiveFormatsChange={setActiveFormats}
-                        placeholder={readOnly ? undefined : 'Start writing…'}
-                        aria-label='Note content'
+                        placeholder={readOnly ? undefined : t('editor.placeholder')}
+                        aria-label={t('editor.content')}
                     />
                 </div>
             </div>

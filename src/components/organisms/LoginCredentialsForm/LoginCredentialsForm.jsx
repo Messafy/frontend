@@ -4,6 +4,7 @@ import FormField from '../../molecules/FormField/FormField.jsx'
 import ActionButton from '../../atoms/ActionButton/ActionButton.jsx'
 import StyledText from '../../atoms/StyledText/StyledText.jsx'
 import './LoginCredentialsForm.scss'
+import { useTranslation } from 'react-i18next'
 
 export default function LoginCredentialsForm({
     email,
@@ -15,13 +16,14 @@ export default function LoginCredentialsForm({
     loading = false,
     errors,
 }) {
+    const { t } = useTranslation()
     return (
         <form className='login-form' noValidate aria-busy={loading} onSubmit={onSubmit}>
             <FormField
-                label='Email address'
+                label={t('auth.email')}
                 type='email'
                 icon={IoMailOutline}
-                placeholder='you@example.com'
+                placeholder={t('auth.emailPlaceholder')}
                 autoComplete='email'
                 inputMode='email'
                 required
@@ -33,7 +35,7 @@ export default function LoginCredentialsForm({
             />
 
             <FormField
-                label='Password'
+                label={t('auth.password')}
                 type='password'
                 icon={IoLockClosedOutline}
                 placeholder='••••••••'
@@ -53,7 +55,7 @@ export default function LoginCredentialsForm({
             )}
 
             <ActionButton type='submit' disabled={loading}>
-                {loading ? 'Signing in…' : 'Sign in'}
+                {loading ? t('auth.login.submitting') : t('auth.login.submit')}
             </ActionButton>
         </form>
     )

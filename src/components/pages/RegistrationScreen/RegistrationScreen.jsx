@@ -15,6 +15,7 @@ import {
 } from '../../../utils/authApi.js'
 
 import './RegistrationScreen.scss'
+import { Trans, useTranslation } from 'react-i18next'
 
 export default function RegistrationScreen() {
     const [email, setEmail] = useState('')
@@ -32,15 +33,16 @@ export default function RegistrationScreen() {
     })
 
     const { login } = useAuth()
+    const { t } = useTranslation()
 
     const values = { email, password, confirmPassword, lockerPassword }
     const toError = message => (message ? new Error(message) : null)
     const validators = {
-        email: fields => (isValidEmail(fields.email) ? null : new Error('Enter a valid email address')),
+        email: fields => (isValidEmail(fields.email) ? null : new Error(t('auth.errors.invalidEmail'))),
         password: fields => toError(validatePassword(fields.password)),
         confirmPassword: fields => {
-            if (!fields.confirmPassword) return new Error('Confirm your password')
-            return fields.confirmPassword === fields.password ? null : new Error('Passwords do not match')
+            if (!fields.confirmPassword) return new Error(t('auth.errors.confirmPassword'))
+            return fields.confirmPassword === fields.password ? null : new Error(t('auth.errors.passwordsDoNotMatch'))
         },
         lockerPassword: fields => toError(validateLockerPassword(fields.lockerPassword)),
     }
@@ -86,11 +88,13 @@ export default function RegistrationScreen() {
         try {
             await registerAccount({ email, password, lockerPassword })
             setNotification({
-                title: 'Verification email sent',
+                title: t('auth.register.verificationTitle'),
                 message: (
-                    <>
-                        Check <strong>{email}</strong> for a link to activate your account.
-                    </>
+                    <Trans
+                        i18nKey='auth.register.verificationMessage'
+                        values={{ email }}
+                        components={{ strong: <strong /> }}
+                    />
                 ),
             })
             login(await loginAndLoadSession({ email, password }))
@@ -98,7 +102,7 @@ export default function RegistrationScreen() {
             console.error('Register error:', error)
             setError(currentError => ({
                 ...currentError,
-                form: error instanceof Error ? error : new Error('Registration failed'),
+                form: error instanceof Error ? error : new Error(t('auth.errors.registrationFailed')),
             }))
         } finally {
             setLoading(false)
@@ -108,9 +112,15 @@ export default function RegistrationScreen() {
     return (
         <main className='register-page'>
             <AuthenticationCard
-                title='Create your account'
-                subtitle='Sign up to start writing your notes.'
-                footer={<AuthFooterMessage prompt='Already have an account?' linkLabel='Sign in' href='/login' />}
+                title={t('auth.register.title')}
+                subtitle={t('auth.register.subtitle')}
+                footer={
+                    <AuthFooterMessage
+                        prompt={t('auth.register.prompt')}
+                        linkLabel={t('auth.register.link')}
+                        href='/login'
+                    />
+                }
             >
                 <AccountRegistrationForm
                     email={email}

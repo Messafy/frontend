@@ -5,6 +5,7 @@ import TextInput from '../../atoms/TextInput/TextInput.jsx'
 import UiIcon from '../../atoms/UiIcon/UiIcon.jsx'
 import StyledText from '../../atoms/StyledText/StyledText.jsx'
 import './FormField.scss'
+import { useTranslation } from 'react-i18next'
 
 export default function FormField({
     label,
@@ -17,6 +18,7 @@ export default function FormField({
     className,
     ...inputProps
 }) {
+    const { t } = useTranslation()
     const inputId = useId()
     const descriptionId = `${inputId}-description`
     const messageId = `${inputId}-message`
@@ -51,7 +53,7 @@ export default function FormField({
                         <button
                             className='form-field__reveal'
                             type='button'
-                            aria-label={isRevealed ? 'Hide password' : 'Show password'}
+                            aria-label={isRevealed ? t('common.hidePassword') : t('common.showPassword')}
                             aria-pressed={isRevealed}
                             onClick={() => setIsRevealed(revealed => !revealed)}
                         >

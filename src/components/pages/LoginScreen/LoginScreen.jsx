@@ -9,6 +9,7 @@ import { useAuth } from '../../../context/authContext.js'
 import { isValidEmail, loginAndLoadSession } from '../../../utils/authApi.js'
 
 import './LoginScreen.scss'
+import { useTranslation } from 'react-i18next'
 
 export default function LoginScreen() {
     const [email, setEmail] = useState('')
@@ -22,10 +23,11 @@ export default function LoginScreen() {
 
     const navigate = useNavigate()
     const { login } = useAuth()
+    const { t } = useTranslation()
 
     const validators = {
-        email: value => (isValidEmail(value) ? null : new Error('Enter a valid email address')),
-        password: value => (value ? null : new Error('Enter your password')),
+        email: value => (isValidEmail(value) ? null : new Error(t('auth.errors.invalidEmail'))),
+        password: value => (value ? null : new Error(t('auth.errors.missingPassword'))),
     }
     const values = { email, password }
 
@@ -69,7 +71,7 @@ export default function LoginScreen() {
             console.error('Login error:', error)
             setError(currentError => ({
                 ...currentError,
-                form: error instanceof Error ? error : new Error('Login failed'),
+                form: error instanceof Error ? error : new Error(t('auth.errors.loginFailed')),
             }))
         } finally {
             setLoading(false)
@@ -79,9 +81,15 @@ export default function LoginScreen() {
     return (
         <main className='login-page'>
             <AuthenticationCard
-                title='Welcome back'
-                subtitle='Sign in to continue writing your notes.'
-                footer={<AuthFooterMessage prompt='New here?' linkLabel='Create an account' href='/register' />}
+                title={t('auth.login.title')}
+                subtitle={t('auth.login.subtitle')}
+                footer={
+                    <AuthFooterMessage
+                        prompt={t('auth.login.prompt')}
+                        linkLabel={t('auth.login.link')}
+                        href='/register'
+                    />
+                }
             >
                 <LoginCredentialsForm
                     email={email}

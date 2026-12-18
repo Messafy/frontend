@@ -9,6 +9,7 @@ import PopoverMenu from '../../molecules/PopoverMenu/PopoverMenu.jsx'
 import TagListEditor from '../../molecules/TagListEditor/TagListEditor.jsx'
 import Note from '../../../models/Note.js'
 import { VISIBILITY_OPTIONS, getNoteVisibility } from './noteVisibility.js'
+import { useTranslation } from 'react-i18next'
 
 /*
  * Visibility chip. If the user may change it, it opens a menu to choose
@@ -17,12 +18,13 @@ import { VISIBILITY_OPTIONS, getNoteVisibility } from './noteVisibility.js'
 function VisibilityProperty({ note, canChoose, onNoteChange }) {
     const [isOpen, setIsOpen] = useState(false)
     const visibility = getNoteVisibility(note)
+    const { t } = useTranslation()
 
     if (!canChoose) {
         return (
             <span className='note-editor__chip note-editor__chip--static'>
                 <UiIcon icon={visibility.icon} />
-                <span>{visibility.label}</span>
+                <span>{t(visibility.label)}</span>
             </span>
         )
     }
@@ -41,23 +43,23 @@ function VisibilityProperty({ note, canChoose, onNoteChange }) {
                 className='note-editor__chip'
                 aria-haspopup='listbox'
                 aria-expanded={isOpen}
-                aria-label={`Visibility: ${visibility.label}`}
+                aria-label={t('editor.visibilityValue', { value: t(visibility.label) })}
                 onClick={() => setIsOpen(open => !open)}
             >
                 <UiIcon icon={visibility.icon} />
-                <span>{visibility.label}</span>
+                <span>{t(visibility.label)}</span>
                 <UiIcon icon={IoChevronDownOutline} className='note-editor__chip-chevron' />
             </button>
             {isOpen && (
                 <PopoverMenu
                     variant='listbox'
-                    label='Visibility'
+                    label={t('editor.visibility')}
                     onClose={() => setIsOpen(false)}
                     onSelect={handleSelect}
                     items={Object.entries(VISIBILITY_OPTIONS).map(([type, option]) => ({
                         id: type,
                         icon: option.icon,
-                        label: option.label,
+                        label: t(option.label),
                         selected: option === visibility,
                     }))}
                 />
@@ -73,6 +75,7 @@ function VisibilityProperty({ note, canChoose, onNoteChange }) {
 function RecipientProperty({ note, onNoteChange }) {
     const [isOpen, setIsOpen] = useState(false)
     const recipientCode = note.recipientPublicCode
+    const { t } = useTranslation()
 
     return (
         <>
@@ -84,7 +87,7 @@ function RecipientProperty({ note, onNoteChange }) {
                 onClick={() => setIsOpen(open => !open)}
             >
                 <UiIcon icon={IoPaperPlaneOutline} />
-                <span className='note-editor__chip-label'>{recipientCode || 'Add recipient'}</span>
+                <span className='note-editor__chip-label'>{recipientCode || t('editor.addRecipient')}</span>
             </button>
             {isOpen && (
                 <NoteRecipientEditor
@@ -101,6 +104,7 @@ function RecipientProperty({ note, onNoteChange }) {
 
 function AddTagProperty({ tags, onAdd, onRemove }) {
     const [isOpen, setIsOpen] = useState(false)
+    const { t } = useTranslation()
 
     return (
         <>
@@ -112,7 +116,7 @@ function AddTagProperty({ tags, onAdd, onRemove }) {
                 onClick={() => setIsOpen(open => !open)}
             >
                 <UiIcon icon={LuTag} />
-                <span>Add tag</span>
+                <span>{t('editor.addTag')}</span>
             </button>
             {isOpen && (
                 <TagListEditor
@@ -134,6 +138,7 @@ function AddTagProperty({ tags, onAdd, onRemove }) {
  */
 export default function NotePropertiesBar({ note, accountId, readOnly, onNoteChange }) {
     const tags = note.tags ?? []
+    const { t } = useTranslation()
     const canChooseVisibility = note.canChooseVisibility(accountId)
     const showRecipient = !readOnly && note.type === 'SHARED' && canChooseVisibility
 
@@ -150,7 +155,7 @@ export default function NotePropertiesBar({ note, accountId, readOnly, onNoteCha
     }
 
     return (
-        <ul className='note-editor__properties' aria-label='Note properties'>
+        <ul className='note-editor__properties' aria-label={t('editor.properties')}>
             {!readOnly && (
                 <li className='note-editor__property'>
                     <VisibilityProperty note={note} canChoose={canChooseVisibility} onNoteChange={onNoteChange} />

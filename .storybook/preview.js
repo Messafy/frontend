@@ -1,3 +1,4 @@
+import '../src/i18n/index.js'
 import '@fontsource-variable/inter/opsz.css'
 import '../src/styles/globals.scss'
 

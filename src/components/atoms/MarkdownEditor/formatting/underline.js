@@ -1,4 +1,5 @@
 import { FORMAT_EVENT, wrapSelection } from './editorHelpers.js'
+import i18n from '../../../../i18n/index.js'
 
 /*
  * Markdown has no underline, so the editor writes it as the HTML tags
@@ -44,6 +45,6 @@ export function toggleUnderline(view) {
         return true
     }
 
-    wrapSelection(view, OPEN_TAG, CLOSE_TAG, 'underlined text')
+    wrapSelection(view, OPEN_TAG, CLOSE_TAG, i18n.t('markdown.underlinePlaceholder'))
     return true
 }

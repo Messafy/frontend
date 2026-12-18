@@ -1,4 +1,5 @@
 import { FORMAT_EVENT, findAncestor, wrapSelection } from './editorHelpers.js'
+import i18n from '../../../../i18n/index.js'
 
 /*
  * Inline formats wrap a piece of text in the same mark on both sides, like
@@ -6,10 +7,10 @@ import { FORMAT_EVENT, findAncestor, wrapSelection } from './editorHelpers.js'
  * element, which lets us tell whether the cursor is already inside one.
  */
 const INLINE_FORMATS = {
-    bold: { mark: '**', node: 'StrongEmphasis', placeholder: 'bold text' },
-    italic: { mark: '*', node: 'Emphasis', placeholder: 'italic text' },
-    strike: { mark: '~~', node: 'Strikethrough', placeholder: 'struck text' },
-    code: { mark: '`', node: 'InlineCode', placeholder: 'code' },
+    bold: { mark: '**', node: 'StrongEmphasis', placeholder: 'markdown.boldPlaceholder' },
+    italic: { mark: '*', node: 'Emphasis', placeholder: 'markdown.italicPlaceholder' },
+    strike: { mark: '~~', node: 'Strikethrough', placeholder: 'markdown.strikePlaceholder' },
+    code: { mark: '`', node: 'InlineCode', placeholder: 'markdown.codePlaceholder' },
 }
 
 const FORMAT_BY_NODE = Object.fromEntries(Object.entries(INLINE_FORMATS).map(([format, { node }]) => [node, format]))
@@ -53,6 +54,6 @@ export function toggleInlineFormat(view, format) {
         return true
     }
 
-    wrapSelection(view, mark, mark, placeholder)
+    wrapSelection(view, mark, mark, i18n.t(placeholder))
     return true
 }

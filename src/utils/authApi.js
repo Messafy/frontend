@@ -1,4 +1,5 @@
 import { API_URL } from './apiUrl.js'
+import i18n from '../i18n/index.js'
 
 const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 const PRINTABLE_ASCII_PATTERN = /^[\x21-\x7E]+$/
@@ -28,27 +29,27 @@ export function isValidEmail(value) {
 
 export function validatePassword(value) {
     if (typeof value !== 'string') {
-        return 'Password must be 8–128 characters and contain a number and a special character'
+        return i18n.t('auth.errors.passwordRules')
     }
     const hasValidLength = value.length >= PASSWORD_MIN_LENGTH && value.length <= PASSWORD_MAX_LENGTH
     const hasNumber = /\d/.test(value)
     const hasSpecialCharacter = /[^\p{L}\p{N}\s]/u.test(value)
 
     if (!hasValidLength || !hasNumber || !hasSpecialCharacter) {
-        return 'Password must be 8–128 characters and contain a number and a special character'
+        return i18n.t('auth.errors.passwordRules')
     }
     return null
 }
 
 export function validateLockerPassword(value) {
     if (typeof value !== 'string') {
-        return 'Locker password must be 8–64 printable ASCII characters without spaces'
+        return i18n.t('auth.errors.lockerPasswordRules')
     }
     const hasValidLength = value.length >= LOCKER_MIN_LENGTH && value.length <= LOCKER_MAX_LENGTH
     const hasOnlyPrintableAscii = PRINTABLE_ASCII_PATTERN.test(value)
 
     if (!hasValidLength || !hasOnlyPrintableAscii) {
-        return 'Locker password must be 8–64 printable ASCII characters without spaces'
+        return i18n.t('auth.errors.lockerPasswordRules')
     }
     return null
 }
@@ -78,7 +79,7 @@ export async function loginAndLoadSession({ email, password }) {
 
     if (!loginResponse.ok) {
         const errorData = await parseErrorResponse(loginResponse)
-        throw new Error(errorData?.message ?? 'Login failed')
+        throw new Error(errorData?.message ?? i18n.t('auth.errors.loginFailed'))
     }
 
     const loginData = await loginResponse.json()
@@ -89,7 +90,7 @@ export async function loginAndLoadSession({ email, password }) {
 
     if (!accountResponse.ok) {
         const errorData = await parseErrorResponse(accountResponse)
-        throw new Error(errorData?.message ?? 'Failed to fetch account')
+        throw new Error(errorData?.message ?? i18n.t('auth.errors.accountFailed'))
     }
 
     const accountData = await accountResponse.json()
@@ -109,6 +110,6 @@ export async function registerAccount({ email, password, lockerPassword }) {
 
     if (!response.ok) {
         const errorData = await parseErrorResponse(response)
-        throw new Error(errorData?.message ?? 'Registration failed')
+        throw new Error(errorData?.message ?? i18n.t('auth.errors.registrationFailed'))
     }
 }
