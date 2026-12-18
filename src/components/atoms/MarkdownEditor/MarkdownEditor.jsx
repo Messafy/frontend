@@ -1,74 +1,62 @@
 import { useImperativeHandle, useMemo, useRef } from 'react'
 import PropTypes from 'prop-types'
 import CodeMirror from '@uiw/react-codemirror'
-import { Prec } from '@codemirror/state'
-import { EditorView, keymap } from '@codemirror/view'
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
-import { markdown, markdownKeymap, markdownLanguage } from '@codemirror/lang-markdown'
-import { applyMarkdownFormat, getActiveFormats } from './markdownCommands.js'
-import { markdownPresentation } from './markdownDecorations.js'
+import { applyMarkdownFormat } from './formatting/applyMarkdownFormat.js'
+import { createEditorExtensions } from './editorSetup.js'
+import { useActiveFormatsReporter } from './useActiveFormatsReporter.js'
 import './MarkdownEditor.scss'
 
-const FORMAT_KEYMAP = [
-    { key: 'Mod-b', format: 'bold' },
-    { key: 'Mod-i', format: 'italic' },
-    { key: 'Mod-u', format: 'underline' },
-    { key: 'Mod-e', format: 'code' },
-    { key: 'Mod-Shift-x', format: 'strike' },
-].map(({ key, format }) => ({ key, run: view => applyMarkdownFormat(view, format), preventDefault: true }))
-
-const BASE_EXTENSIONS = [
-    history(),
-    Prec.high(keymap.of(FORMAT_KEYMAP)),
-    keymap.of([...markdownKeymap, ...defaultKeymap, ...historyKeymap]),
-    markdown({ base: markdownLanguage }),
-    markdownPresentation,
-]
-
-function sameFormats(first, second) {
-    return first.size === second.size && [...first].every(format => second.has(format))
-}
-
-export default function MarkdownEditor({ ref, value, onChange, onActiveFormatsChange, readOnly = false, placeholder, className = '', 'aria-label': ariaLabel }) {
+/*
+ * Markdown editor built on CodeMirror. The text is always plain Markdown, but
+ * it is styled while you type, so headings, bold text or tasks already look
+ * like the final note. The code is split by responsibility:
+ *
+ * - editorSetup.js: which CodeMirror features are on and the keyboard shortcuts.
+ * - formatting/: the commands behind the toolbar buttons (bold, heading,
+ *   list...) and the detection of which formats are under the cursor.
+ * - presentation/: how the note looks (styles, task checkboxes, underline).
+ *
+ * The parent can call ref.current.applyFormat('bold') or ref.current.focus(),
+ * and receives the formats under the cursor through onActiveFormatsChange.
+ */
+export default function MarkdownEditor({
+    ref,
+    value,
+    onChange,
+    onActiveFormatsChange,
+    readOnly = false,
+    placeholder,
+    className = '',
+    'aria-label': ariaLabel,
+}) {
     const editorRef = useRef(null)
-    const lastFormatsRef = useRef(new Set())
+    const reportFormats = useActiveFormatsReporter(onActiveFormatsChange)
+    const extensions = useMemo(() => createEditorExtensions(ariaLabel), [ariaLabel])
 
-    const extensions = useMemo(() => [
-        BASE_EXTENSIONS,
-        EditorView.contentAttributes.of({
-            'aria-label': ariaLabel ?? 'Markdown editor',
-            'aria-multiline': 'true',
-            spellcheck: 'true',
-            autocapitalize: 'sentences',
+    useImperativeHandle(
+        ref,
+        () => ({
+            applyFormat(format) {
+                const view = editorRef.current?.view
+                if (!view) {
+                    return
+                }
+                applyMarkdownFormat(view, format)
+                view.focus()
+            },
+            focus() {
+                editorRef.current?.view?.focus()
+            },
         }),
-    ], [ariaLabel])
-
-    function reportFormats(state) {
-        const formats = getActiveFormats(state)
-        if (!sameFormats(formats, lastFormatsRef.current)) {
-            lastFormatsRef.current = formats
-            onActiveFormatsChange?.([...formats])
-        }
-    }
-
-    useImperativeHandle(ref, () => ({
-        applyFormat(format) {
-            const view = editorRef.current?.view
-            if (!view) {
-                return
-            }
-            applyMarkdownFormat(view, format)
-            view.focus()
-        },
-        focus() {
-            editorRef.current?.view?.focus()
-        },
-    }), [])
+        [],
+    )
 
     return (
         <CodeMirror
             ref={editorRef}
-            className={['markdown-editor', readOnly && 'markdown-editor--readonly', className].filter(Boolean).join(' ')}
+            className={['markdown-editor', readOnly && 'markdown-editor--readonly', className]
+                .filter(Boolean)
+                .join(' ')}
             value={value}
             onChange={newValue => onChange?.(newValue)}
             onCreateEditor={view => reportFormats(view.state)}
