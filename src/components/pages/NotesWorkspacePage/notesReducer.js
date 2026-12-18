@@ -1,12 +1,8 @@
 import Note from '../../../models/Note.js'
 
-export const initialNotes = []
-
 /*
- * Keeps the list of notes in memory. Every change goes through one of these
- * actions:
+ * Applies a change to the list of notes kept in the query cache:
  *
- * - LOAD_NOTES replaces the whole list with what the server returned.
  * - SAVE_NOTE updates a note that is already in the list or adds it at the end.
  *   It is used both after saving and when a note arrives in real time.
  * - DELETE_NOTE does not remove the note: it marks it as deleted so it shows up
@@ -18,12 +14,6 @@ export const initialNotes = []
  */
 export function notesReducer(notes, action) {
     switch (action.type) {
-        case 'LOAD_NOTES':
-            if (!action.notes.every(note => note instanceof Note)) {
-                throw new TypeError('LOAD_NOTES expects Note instances')
-            }
-            return action.notes
-
         case 'SAVE_NOTE':
             if (!(action.note instanceof Note)) {
                 throw new TypeError('SAVE_NOTE expects a Note instance')

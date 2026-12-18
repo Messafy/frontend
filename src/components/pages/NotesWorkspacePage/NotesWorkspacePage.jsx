@@ -3,230 +3,40 @@ import NotesListPanel from '../../organisms/NotesListPanel/NotesListPanel.jsx'
 import NoteEditorPanel from '../../organisms/NoteEditorPanel/NoteEditorPanel.jsx'
 import './NotesWorkspacePage.scss'
 
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
-import { Client } from '@stomp/stompjs'
+import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../context/authContext.js'
 import Note from '../../../models/Note.js'
-import { API_URL, WEBSOCKET_URL } from '../../../utils/apiUrl.js'
-import { initialNotes, notesReducer } from './notesReducer.js'
+import { useNotes } from './useNotes.js'
 import { FILTER_TITLES, countNotesByFilter, getReadOnlyReason, getVisibleNotes } from './noteFilters.js'
-
-function authHeaders(token) {
-    return { Authorization: `Bearer ${token}` }
-}
-
-function jsonHeaders(token) {
-    return {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-    }
-}
-
-async function fetchServerNotes(token, accountId, signal) {
-    const responses = await Promise.all([
-        fetch(`${API_URL}/v1/notes?ownerId=${encodeURIComponent(accountId)}`, {
-            headers: authHeaders(token),
-            signal,
-        }),
-        fetch(`${API_URL}/v1/notes?sharedWith=${encodeURIComponent(accountId)}`, {
-            headers: authHeaders(token),
-            signal,
-        }),
-        fetch(`${API_URL}/v1/notes/trash`, {
-            headers: authHeaders(token),
-            signal,
-        }),
-    ])
-
-    if (responses.some(response => !response.ok)) {
-        throw new Error('Failed to fetch notes')
-    }
-
-    const payloads = await Promise.all(responses.map(response => response.json()))
-    const notesById = new Map()
-    payloads.flatMap(notes => notes ?? []).forEach(note => notesById.set(note.id, note))
-    return [...notesById.values()]
-}
-
-function buildSaveRequest(note) {
-    const baseBody = {
-        title: note.title.trim() || 'Untitled',
-        content: note.content,
-        tags: note.tags,
-    }
-
-    if (note.id) {
-        if (note.type === 'SHARED' && note.originalType === 'PRIVATE') {
-            return {
-                endpoint: `${API_URL}/v1/notes/${note.id}/share`,
-                method: 'PATCH',
-                body: {
-                    recipientPublicCode: note.recipientPublicCode,
-                    recipientLockerPassword: note.recipientLockerPassword,
-                },
-            }
-        }
-        return {
-            endpoint: `${API_URL}/v1/notes/${note.id}`,
-            method: 'PATCH',
-            body: baseBody,
-        }
-    }
-
-    if (note.type === 'SHARED') {
-        return {
-            endpoint: `${API_URL}/v1/notes/shared`,
-            method: 'POST',
-            body: {
-                ...baseBody,
-                recipientPublicCode: note.recipientPublicCode,
-                recipientLockerPassword: note.recipientLockerPassword,
-            },
-        }
-    }
-
-    return {
-        endpoint: `${API_URL}/v1/notes`,
-        method: 'POST',
-        body: baseBody,
-    }
-}
-
-async function sendSaveRequest(token, request) {
-    const response = await fetch(request.endpoint, {
-        method: request.method,
-        headers: jsonHeaders(token),
-        body: JSON.stringify(request.body),
-    })
-    if (!response.ok) {
-        throw new Error('Failed to save note')
-    }
-    return response.json()
-}
-
-async function sendDeleteRequest(token, id) {
-    const response = await fetch(`${API_URL}/v1/notes`, {
-        method: 'DELETE',
-        headers: jsonHeaders(token),
-        body: JSON.stringify({ id }),
-    })
-    if (!response.ok) {
-        throw new Error('Failed to delete note')
-    }
-}
-
-async function sendPinRequest(token, id, pinned) {
-    const response = await fetch(`${API_URL}/v1/notes/${id}/pin`, {
-        method: 'PATCH',
-        headers: jsonHeaders(token),
-        body: JSON.stringify({ pinned }),
-    })
-    if (!response.ok) {
-        throw new Error('Failed to update note pin')
-    }
-    return response.json()
-}
 
 export default function NotesWorkspacePage() {
     const { session, logout } = useAuth()
     const navigate = useNavigate()
     const [isNavigationOpen, setIsNavigationOpen] = useState(false)
-
-    const [notes, dispatch] = useReducer(notesReducer, initialNotes)
     const [selectedNote, setSelectedNote] = useState(null)
     const [activeFilter, setActiveFilter] = useState('all')
 
     const accountId = session?.account?.id
     const token = session?.token
+    const { notes, saveNote, deleteNote, setPinned } = useNotes(token, accountId)
 
-    useEffect(() => {
-        if (!accountId || !token) {
-            return
-        }
-
-        const controller = new AbortController()
-
-        async function loadNotes() {
-            try {
-                const serverNotes = await fetchServerNotes(token, accountId, controller.signal)
-                dispatch({
-                    type: 'LOAD_NOTES',
-                    notes: serverNotes.map(note => Note.from(note)),
-                })
-            } catch (error) {
-                if (error.name === 'AbortError') {
-                    return
-                }
-                console.error('Error fetching notes:', error)
-            }
-        }
-
-        loadNotes()
-        return () => controller.abort()
-    }, [accountId, token])
-
-    useEffect(() => {
-        if (!accountId || !token) {
-            return
-        }
-
-        const client = new Client({
-            brokerURL: WEBSOCKET_URL,
-            connectHeaders: { Authorization: `Bearer ${token}` },
-            reconnectDelay: 5000,
-            onConnect: () => {
-                client.subscribe('/user/queue/notes', message => {
-                    try {
-                        dispatch({ type: 'SAVE_NOTE', note: Note.from(JSON.parse(message.body)) })
-                    } catch (error) {
-                        console.error('Error processing real-time note:', error)
-                    }
-                })
-            },
-            onStompError: frame => {
-                console.error('Real-time notes connection failed:', frame.headers.message)
-            },
-        })
-
-        client.activate()
-        return () => {
-            client.deactivate()
-        }
-    }, [accountId, token])
-
-    async function saveNote(note) {
+    async function handleSave(note) {
         if (!token || !accountId) {
             return
         }
-
         try {
-            const request = buildSaveRequest(note)
-            const createdNote = await sendSaveRequest(token, request)
-            const savedNote = Note.from({
-                ...note,
-                ...request.body,
-                ...createdNote,
-                ownerId: createdNote.ownerId ?? note.ownerId ?? accountId,
-                originalType: createdNote.type ?? note.originalType,
-                type: note.type === 'SHARED' ? 'SHARED' : 'PRIVATE',
-            })
-            dispatch({ type: 'SAVE_NOTE', note: savedNote })
-            setSelectedNote(savedNote)
+            setSelectedNote(await saveNote(note))
         } catch (error) {
             console.error('Error saving note:', error)
         }
     }
 
-    async function deleteNote(note) {
-        if (!note.id) {
-            setSelectedNote(null)
-            return
-        }
-
+    async function handleDelete(note) {
         try {
-            await sendDeleteRequest(token, note.id)
-            dispatch({ type: 'DELETE_NOTE', id: note.id })
+            if (note.id) {
+                await deleteNote(note.id)
+            }
             setSelectedNote(null)
         } catch (error) {
             console.error('Error deleting note:', error)
@@ -238,18 +48,15 @@ export default function NotesWorkspacePage() {
             if (!note.id || note.status === 'DELETED') {
                 return
             }
-
             try {
-                const result = await sendPinRequest(token, note.id, !note.pinned)
-                dispatch({ type: 'PIN_NOTE', id: note.id, pinned: result.pinned })
-                const updatedNote = note.withPinned(result.pinned)
-                const shouldClearSelection = activeFilter === 'pinned' && !result.pinned
-                setSelectedNote(shouldClearSelection ? null : updatedNote)
+                const pinned = await setPinned({ id: note.id, pinned: !note.pinned })
+                const shouldClearSelection = activeFilter === 'pinned' && !pinned
+                setSelectedNote(shouldClearSelection ? null : note.withPinned(pinned))
             } catch (error) {
                 console.error('Error updating note pin:', error)
             }
         },
-        [activeFilter, token],
+        [activeFilter, setPinned],
     )
 
     const selectFilter = useCallback(filter => {
@@ -303,8 +110,8 @@ export default function NotesWorkspacePage() {
             <NoteEditorPanel
                 selectedNote={selectedNote}
                 onSelectedNoteChange={setSelectedNote}
-                saveNote={saveNote}
-                deleteNote={deleteNote}
+                saveNote={handleSave}
+                deleteNote={handleDelete}
                 accountId={accountId}
                 accountEmail={session?.account?.email}
                 readOnlyReason={readOnlyReason}
