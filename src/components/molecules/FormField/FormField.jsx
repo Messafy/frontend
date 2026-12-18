@@ -6,7 +6,17 @@ import UiIcon from '../../atoms/UiIcon/UiIcon.jsx'
 import StyledText from '../../atoms/StyledText/StyledText.jsx'
 import './FormField.scss'
 
-export default function FormField({ label, description, hint, error = null, icon = null, type = 'text', onValueChange, className, ...inputProps }) {
+export default function FormField({
+    label,
+    description,
+    hint,
+    error = null,
+    icon = null,
+    type = 'text',
+    onValueChange,
+    className,
+    ...inputProps
+}) {
     const inputId = useId()
     const descriptionId = `${inputId}-description`
     const messageId = `${inputId}-message`
@@ -36,17 +46,19 @@ export default function FormField({ label, description, hint, error = null, icon
                 error={error}
                 aria-describedby={describedBy}
                 onChange={event => onValueChange?.(event.target.value)}
-                endAdornment={isPassword && (
-                    <button
-                        className='form-field__reveal'
-                        type='button'
-                        aria-label={isRevealed ? 'Hide password' : 'Show password'}
-                        aria-pressed={isRevealed}
-                        onClick={() => setIsRevealed(revealed => !revealed)}
-                    >
-                        <UiIcon icon={isRevealed ? IoEyeOffOutline : IoEyeOutline} />
-                    </button>
-                )}
+                endAdornment={
+                    isPassword && (
+                        <button
+                            className='form-field__reveal'
+                            type='button'
+                            aria-label={isRevealed ? 'Hide password' : 'Show password'}
+                            aria-pressed={isRevealed}
+                            onClick={() => setIsRevealed(revealed => !revealed)}
+                        >
+                            <UiIcon icon={isRevealed ? IoEyeOffOutline : IoEyeOutline} />
+                        </button>
+                    )
+                }
             >
                 {icon && <UiIcon icon={icon} />}
             </TextInput>

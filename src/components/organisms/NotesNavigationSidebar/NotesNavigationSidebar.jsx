@@ -7,12 +7,7 @@ import ClampedLabelList from '../../molecules/ClampedLabelList/ClampedLabelList.
 import SidebarMenuSection from '../../molecules/SidebarMenuSection/SidebarMenuSection.jsx'
 import PopoverMenu from '../../molecules/PopoverMenu/PopoverMenu.jsx'
 import { LANDING_URL } from '../../../config/landingUrl.js'
-import {
-    IoDocumentTextOutline,
-    IoMailOutline,
-    IoPaperPlaneOutline,
-    IoTrashOutline,
-} from 'react-icons/io5'
+import { IoDocumentTextOutline, IoMailOutline, IoPaperPlaneOutline, IoTrashOutline } from 'react-icons/io5'
 import { LuCheck, LuChevronsUpDown, LuCopy, LuLogOut } from 'react-icons/lu'
 import { MdOutlinePushPin } from 'react-icons/md'
 import './NotesNavigationSidebar.scss'
@@ -31,7 +26,15 @@ const SHARED_FILTERS = [
 
 const COPIED_FEEDBACK_MS = 1500
 
-function NotesNavigationSidebar({ activeFilter, onSelectFilter, account, counts = {}, onLogout, isOpen = false, onClose }) {
+function NotesNavigationSidebar({
+    activeFilter,
+    onSelectFilter,
+    account,
+    counts = {},
+    onLogout,
+    isOpen = false,
+    onClose,
+}) {
     const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false)
     const [isCopied, setIsCopied] = useState(false)
     const email = account?.email ?? 'Account'
@@ -82,7 +85,15 @@ function NotesNavigationSidebar({ activeFilter, onSelectFilter, account, counts 
     }
 
     const accountItems = [
-        ...(publicCode ? [{ id: 'copy', icon: isCopied ? LuCheck : LuCopy, label: <span aria-live='polite'>{isCopied ? 'Copied' : 'Copy public code'}</span> }] : []),
+        ...(publicCode
+            ? [
+                  {
+                      id: 'copy',
+                      icon: isCopied ? LuCheck : LuCopy,
+                      label: <span aria-live='polite'>{isCopied ? 'Copied' : 'Copy public code'}</span>,
+                  },
+              ]
+            : []),
         ...(publicCode && onLogout ? [{ type: 'separator' }] : []),
         ...(onLogout ? [{ id: 'logout', icon: LuLogOut, label: 'Log out' }] : []),
     ]
@@ -98,9 +109,7 @@ function NotesNavigationSidebar({ activeFilter, onSelectFilter, account, counts 
                 className={isActive ? 'label--active' : ''}
                 icon={filter.icon}
                 text={filter.text}
-                trailing={isInboxBadge
-                    ? <span className='sidebar__badge'>{count}</span>
-                    : count ?? null}
+                trailing={isInboxBadge ? <span className='sidebar__badge'>{count}</span> : (count ?? null)}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onSelectFilter(filter.id)}
             />
@@ -117,14 +126,10 @@ function NotesNavigationSidebar({ activeFilter, onSelectFilter, account, counts 
                     </a>
 
                     <nav className='sidebar__nav' aria-label='Notes navigation'>
-                        <ClampedLabelList maxLength={3}>
-                            {MY_NOTES_FILTERS.map(renderFilter)}
-                        </ClampedLabelList>
+                        <ClampedLabelList maxLength={3}>{MY_NOTES_FILTERS.map(renderFilter)}</ClampedLabelList>
 
                         <SidebarMenuSection title='Shared'>
-                            <ClampedLabelList maxLength={3}>
-                                {SHARED_FILTERS.map(renderFilter)}
-                            </ClampedLabelList>
+                            <ClampedLabelList maxLength={3}>{SHARED_FILTERS.map(renderFilter)}</ClampedLabelList>
                         </SidebarMenuSection>
                     </nav>
 
@@ -137,12 +142,14 @@ function NotesNavigationSidebar({ activeFilter, onSelectFilter, account, counts 
                                 className='sidebar__menu'
                                 onClose={() => setIsAccountMenuOpen(false)}
                                 onSelect={handleAccountAction}
-                                header={publicCode && (
-                                    <>
-                                        <span>Public code</span>
-                                        <code>{publicCode}</code>
-                                    </>
-                                )}
+                                header={
+                                    publicCode && (
+                                        <>
+                                            <span>Public code</span>
+                                            <code>{publicCode}</code>
+                                        </>
+                                    )
+                                }
                                 items={accountItems}
                             />
                         )}
@@ -155,7 +162,9 @@ function NotesNavigationSidebar({ activeFilter, onSelectFilter, account, counts 
                         >
                             <ProfileAvatar initial={account?.email?.charAt(0).toUpperCase() || null} />
                             <span className='sidebar__profile-text'>
-                                <StyledText as='span' size='small' weight='semibold'>{email}</StyledText>
+                                <StyledText as='span' size='small' weight='semibold'>
+                                    {email}
+                                </StyledText>
                                 <StyledText as='span' size='small' color='muted'>
                                     {publicCode ?? 'Private account'}
                                 </StyledText>

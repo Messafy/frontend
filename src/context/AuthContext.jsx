@@ -1,10 +1,6 @@
 import { useState } from 'react'
 
-import {
-    getSession,
-    removeSession,
-    saveSession,
-} from './authSession.js'
+import { getSession, removeSession, saveSession } from './authSession.js'
 import { AuthContext } from './authContext.js'
 
 export default function AuthProvider({ children }) {
@@ -27,9 +23,5 @@ export default function AuthProvider({ children }) {
         isAuthenticated: Boolean(session?.token),
     }
 
-    return (
-        <AuthContext.Provider value={value}>
-            {children}
-        </AuthContext.Provider>
-    )
+    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

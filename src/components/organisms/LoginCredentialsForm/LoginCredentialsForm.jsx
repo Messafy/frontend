@@ -5,7 +5,16 @@ import ActionButton from '../../atoms/ActionButton/ActionButton.jsx'
 import StyledText from '../../atoms/StyledText/StyledText.jsx'
 import './LoginCredentialsForm.scss'
 
-export default function LoginCredentialsForm({ email, password, onEmailChange, onPasswordChange, onFieldBlur, onSubmit, loading = false, errors }) {
+export default function LoginCredentialsForm({
+    email,
+    password,
+    onEmailChange,
+    onPasswordChange,
+    onFieldBlur,
+    onSubmit,
+    loading = false,
+    errors,
+}) {
     return (
         <form className='login-form' noValidate aria-busy={loading} onSubmit={onSubmit}>
             <FormField

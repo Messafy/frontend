@@ -34,27 +34,28 @@ export default function RegistrationScreen() {
     const { login } = useAuth()
 
     const values = { email, password, confirmPassword, lockerPassword }
-    const toError = (message) => (message ? new Error(message) : null)
+    const toError = message => (message ? new Error(message) : null)
     const validators = {
-        email: (fields) => (isValidEmail(fields.email) ? null : new Error('Enter a valid email address')),
-        password: (fields) => toError(validatePassword(fields.password)),
-        confirmPassword: (fields) => {
+        email: fields => (isValidEmail(fields.email) ? null : new Error('Enter a valid email address')),
+        password: fields => toError(validatePassword(fields.password)),
+        confirmPassword: fields => {
             if (!fields.confirmPassword) return new Error('Confirm your password')
             return fields.confirmPassword === fields.password ? null : new Error('Passwords do not match')
         },
-        lockerPassword: (fields) => toError(validateLockerPassword(fields.lockerPassword)),
+        lockerPassword: fields => toError(validateLockerPassword(fields.lockerPassword)),
     }
 
     function updateField(name, value, setValue) {
         const nextValues = { ...values, [name]: value }
 
         setValue(value)
-        setError((currentError) => ({
+        setError(currentError => ({
             ...currentError,
             [name]: currentError[name] ? validators[name](nextValues) : null,
-            ...(name === 'password' && currentError.confirmPassword && {
-                confirmPassword: validators.confirmPassword(nextValues),
-            }),
+            ...(name === 'password' &&
+                currentError.confirmPassword && {
+                    confirmPassword: validators.confirmPassword(nextValues),
+                }),
             form: null,
         }))
     }
@@ -64,17 +65,17 @@ export default function RegistrationScreen() {
             return
         }
 
-        setError((currentError) => ({ ...currentError, [name]: validators[name](values) }))
+        setError(currentError => ({ ...currentError, [name]: validators[name](values) }))
     }
 
     async function handleSubmit(event) {
         event.preventDefault()
 
         const fieldErrors = Object.fromEntries(
-            Object.entries(validators).map(([name, validate]) => [name, validate(values)])
+            Object.entries(validators).map(([name, validate]) => [name, validate(values)]),
         )
 
-        setError((currentError) => ({ ...currentError, ...fieldErrors, form: null }))
+        setError(currentError => ({ ...currentError, ...fieldErrors, form: null }))
 
         if (Object.values(fieldErrors).some(Boolean)) {
             return
@@ -86,12 +87,16 @@ export default function RegistrationScreen() {
             await registerAccount({ email, password, lockerPassword })
             setNotification({
                 title: 'Verification email sent',
-                message: <>Check <strong>{email}</strong> for a link to activate your account.</>,
+                message: (
+                    <>
+                        Check <strong>{email}</strong> for a link to activate your account.
+                    </>
+                ),
             })
             login(await loginAndLoadSession({ email, password }))
         } catch (error) {
             console.error('Register error:', error)
-            setError((currentError) => ({
+            setError(currentError => ({
                 ...currentError,
                 form: error instanceof Error ? error : new Error('Registration failed'),
             }))
@@ -112,10 +117,10 @@ export default function RegistrationScreen() {
                     password={password}
                     confirmPassword={confirmPassword}
                     lockerPassword={lockerPassword}
-                    onEmailChange={(value) => updateField('email', value, setEmail)}
-                    onPasswordChange={(value) => updateField('password', value, setPassword)}
-                    onConfirmPasswordChange={(value) => updateField('confirmPassword', value, setConfirmPassword)}
-                    onLockerPasswordChange={(value) => updateField('lockerPassword', value, setLockerPassword)}
+                    onEmailChange={value => updateField('email', value, setEmail)}
+                    onPasswordChange={value => updateField('password', value, setPassword)}
+                    onConfirmPasswordChange={value => updateField('confirmPassword', value, setConfirmPassword)}
+                    onLockerPasswordChange={value => updateField('lockerPassword', value, setLockerPassword)}
                     onFieldBlur={handleFieldBlur}
                     onSubmit={handleSubmit}
                     loading={loading}
@@ -124,10 +129,7 @@ export default function RegistrationScreen() {
             </AuthenticationCard>
 
             {notification && (
-                <ToastNotification
-                    title={notification.title}
-                    onClose={() => setNotification(null)}
-                >
+                <ToastNotification title={notification.title} onClose={() => setNotification(null)}>
                     {notification.message}
                 </ToastNotification>
             )}

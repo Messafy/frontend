@@ -1,21 +1,17 @@
 {
-  "name": "Messafy Frontend",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
-  "remoteUser": "root",
-  "runArgs": ["--security-opt", "label=disable"],
-  "forwardPorts": [5173, 6006],
-  "portsAttributes": {
-    "5173": { "label": "Vite" },
-    "6006": { "label": "Storybook" }
-  },
-  "postCreateCommand": "npm ci",
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "anthropic.claude-code",
-        "dbaeumer.vscode-eslint",
-        "editorconfig.editorconfig"
-      ]
+    "name": "Messafy Frontend",
+    "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
+    "remoteUser": "root",
+    "runArgs": ["--security-opt", "label=disable"],
+    "forwardPorts": [5173, 6006],
+    "portsAttributes": {
+        "5173": { "label": "Vite" },
+        "6006": { "label": "Storybook" }
+    },
+    "postCreateCommand": "npm ci",
+    "customizations": {
+        "vscode": {
+            "extensions": ["anthropic.claude-code", "dbaeumer.vscode-eslint", "editorconfig.editorconfig"]
+        }
     }
-  }
 }

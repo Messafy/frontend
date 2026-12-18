@@ -15,10 +15,12 @@ export function markdownToPlainText(markdown = '') {
     return markdown
         .split('\n')
         .filter(line => !FENCE.test(line) && !DIVIDER.test(line))
-        .map(line => INLINE_RULES.reduce(
-            (text, [pattern, replacement]) => text.replace(pattern, replacement),
-            line.replace(LINE_PREFIX, ''),
-        ))
+        .map(line =>
+            INLINE_RULES.reduce(
+                (text, [pattern, replacement]) => text.replace(pattern, replacement),
+                line.replace(LINE_PREFIX, ''),
+            ),
+        )
         .join(' ')
         .replace(/\s+/g, ' ')
         .trim()
@@ -27,7 +29,7 @@ export function markdownToPlainText(markdown = '') {
 export function noteExcerpt(content = '', title = '') {
     const lines = content.trimStart().split('\n')
     const firstLine = markdownToPlainText(lines[0] ?? '')
-    const repeatsTitle = /^\s*#{1,6}\s/.test(lines[0] ?? '')
-        && firstLine.toLocaleLowerCase() === title.trim().toLocaleLowerCase()
+    const repeatsTitle =
+        /^\s*#{1,6}\s/.test(lines[0] ?? '') && firstLine.toLocaleLowerCase() === title.trim().toLocaleLowerCase()
     return markdownToPlainText(repeatsTitle ? lines.slice(1).join('\n') : content)
 }

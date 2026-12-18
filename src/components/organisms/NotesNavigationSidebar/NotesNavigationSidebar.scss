@@ -185,7 +185,9 @@ $sidebar-drawer-width: 280px;
         box-shadow: rgba(0, 0, 0, 0.5) 8px 0 32px;
         transform: translateX(-100%);
         visibility: hidden;
-        transition: transform $duration-slow $ease-out-spring, visibility 0s linear $duration-slow;
+        transition:
+            transform $duration-slow $ease-out-spring,
+            visibility 0s linear $duration-slow;
 
         &--open {
             transform: translateX(0);

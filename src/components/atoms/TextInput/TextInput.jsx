@@ -3,13 +3,18 @@ import './TextInput.scss'
 
 const NO_CAPITALIZE_TYPES = ['email', 'password', 'search', 'url']
 
-export default function TextInput ({ children, endAdornment = null, error = null, variant, className, type = 'text', ...props }) {
-    const classes = [
-        'input',
-        className,
-        error && 'input--error',
-        variant && `input--${variant}`,
-    ].filter(Boolean).join(' ')
+export default function TextInput({
+    children,
+    endAdornment = null,
+    error = null,
+    variant,
+    className,
+    type = 'text',
+    ...props
+}) {
+    const classes = ['input', className, error && 'input--error', variant && `input--${variant}`]
+        .filter(Boolean)
+        .join(' ')
 
     return (
         <label className={classes}>

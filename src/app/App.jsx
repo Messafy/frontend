@@ -1,24 +1,14 @@
 import { lazy, Suspense } from 'react'
 
-import {
-    createBrowserRouter,
-    redirect,
-    RouterProvider,
-} from 'react-router-dom'
+import { createBrowserRouter, redirect, RouterProvider } from 'react-router-dom'
 
 import LoadingScreen from '../components/pages/LoadingScreen/LoadingScreen.jsx'
 
-const LoginScreen = lazy(
-    () => import('../components/pages/LoginScreen/LoginScreen.jsx')
-)
+const LoginScreen = lazy(() => import('../components/pages/LoginScreen/LoginScreen.jsx'))
 
-const RegistrationScreen = lazy(
-    () => import('../components/pages/RegistrationScreen/RegistrationScreen.jsx')
-)
+const RegistrationScreen = lazy(() => import('../components/pages/RegistrationScreen/RegistrationScreen.jsx'))
 
-const NotesWorkspacePage = lazy(
-    () => import('../components/pages/NotesWorkspacePage/NotesWorkspacePage.jsx')
-)
+const NotesWorkspacePage = lazy(() => import('../components/pages/NotesWorkspacePage/NotesWorkspacePage.jsx'))
 
 import AuthProvider from '../context/AuthContext.jsx'
 import { getSession } from '../context/authSession.js'

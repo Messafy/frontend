@@ -153,7 +153,11 @@ export default function NoteFormattingToolbar({ onFormat, activeFormats = [], cl
                             <ActionButton
                                 key={action.id}
                                 variant='icon'
-                                className={active.has(action.id) ? 'note-editor-toolbar__action note-editor-toolbar__action--active' : 'note-editor-toolbar__action'}
+                                className={
+                                    active.has(action.id)
+                                        ? 'note-editor-toolbar__action note-editor-toolbar__action--active'
+                                        : 'note-editor-toolbar__action'
+                                }
                                 aria-label={action.label}
                                 aria-pressed={isToggle ? active.has(action.id) : undefined}
                                 aria-keyshortcuts={shortcut ? getAriaKeyShortcuts(shortcut) : undefined}

@@ -4,17 +4,30 @@ import FormattedDate from '../../atoms/FormattedDate/FormattedDate.jsx'
 import UiIcon from '../../atoms/UiIcon/UiIcon.jsx'
 import StyledText from '../../atoms/StyledText/StyledText.jsx'
 import RemovableTag from '../../atoms/RemovableTag/RemovableTag.jsx'
-import TagList from "../../molecules/TagList/TagList.jsx";
+import TagList from '../../molecules/TagList/TagList.jsx'
 import NoteAccessTypeIndicator from '../../atoms/NoteAccessTypeIndicator/NoteAccessTypeIndicator.jsx'
 import { MdOutlinePushPin, MdPushPin } from 'react-icons/md'
 import { noteExcerpt } from '../../../utils/markdownText.js'
 import './NoteCard.scss'
 
-export default function NoteCard ({ date, title, content = '', tags = [], pinned = false, status, type, ownerId, sharedWith, accountId, selected, onSelect, onTogglePin }) {
+export default function NoteCard({
+    date,
+    title,
+    content = '',
+    tags = [],
+    pinned = false,
+    status,
+    type,
+    ownerId,
+    sharedWith,
+    accountId,
+    selected,
+    onSelect,
+    onTogglePin,
+}) {
     const excerpt = noteExcerpt(content, title).slice(0, 300)
-    const relationship = type === 'PRIVATE'
-        ? 'private'
-        : ownerId === accountId ? 'sent' : sharedWith === accountId ? 'inbox' : 'shared'
+    const relationship =
+        type === 'PRIVATE' ? 'private' : ownerId === accountId ? 'sent' : sharedWith === accountId ? 'inbox' : 'shared'
     // Deleted notes cannot be pinned and unrendered cards never get the pin button.
     const canPin = status !== 'DELETED' && Boolean(onTogglePin)
 
@@ -52,7 +65,9 @@ export default function NoteCard ({ date, title, content = '', tags = [], pinned
                 </button>
             )}
             <FormattedDate date={date} />
-            <StyledText as='h3' size='h2' weight='semibold' className='note__title'>{title}</StyledText>
+            <StyledText as='h3' size='h2' weight='semibold' className='note__title'>
+                {title}
+            </StyledText>
             {excerpt ? (
                 <StyledText as='p' size='body' weight='regular' className='note__excerpt'>
                     {excerpt}
@@ -63,7 +78,7 @@ export default function NoteCard ({ date, title, content = '', tags = [], pinned
                 </StyledText>
             )}
             <TagList maxLength={3}>
-                {tags.map((tag) => (
+                {tags.map(tag => (
                     <RemovableTag key={tag}>{tag}</RemovableTag>
                 ))}
             </TagList>

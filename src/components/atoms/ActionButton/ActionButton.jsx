@@ -2,8 +2,18 @@ import PropTypes from 'prop-types'
 import UiIcon from '../UiIcon/UiIcon.jsx'
 import './ActionButton.scss'
 
-export default function ActionButton({children, icon = null, variant = 'primary', type = 'button', compact = false, className = '', ...props}) {
-    const classes = ['button', `button--${variant}`, compact && icon && 'button--compact', className].filter(Boolean).join(' ')
+export default function ActionButton({
+    children,
+    icon = null,
+    variant = 'primary',
+    type = 'button',
+    compact = false,
+    className = '',
+    ...props
+}) {
+    const classes = ['button', `button--${variant}`, compact && icon && 'button--compact', className]
+        .filter(Boolean)
+        .join(' ')
     const isPlainLabel = typeof children === 'string' || typeof children === 'number'
 
     return (

@@ -24,14 +24,14 @@ export default function LoginScreen() {
     const { login } = useAuth()
 
     const validators = {
-        email: (value) => (isValidEmail(value) ? null : new Error('Enter a valid email address')),
-        password: (value) => (value ? null : new Error('Enter your password')),
+        email: value => (isValidEmail(value) ? null : new Error('Enter a valid email address')),
+        password: value => (value ? null : new Error('Enter your password')),
     }
     const values = { email, password }
 
     function updateField(name, value, setValue) {
         setValue(value)
-        setError((currentError) => ({
+        setError(currentError => ({
             ...currentError,
             [name]: currentError[name] ? validators[name](value) : null,
             form: null,
@@ -43,7 +43,7 @@ export default function LoginScreen() {
             return
         }
 
-        setError((currentError) => ({ ...currentError, [name]: validators[name](values[name]) }))
+        setError(currentError => ({ ...currentError, [name]: validators[name](values[name]) }))
     }
 
     async function handleSubmit(event) {
@@ -54,7 +54,7 @@ export default function LoginScreen() {
             password: validators.password(password),
         }
 
-        setError((currentError) => ({ ...currentError, ...fieldErrors, form: null }))
+        setError(currentError => ({ ...currentError, ...fieldErrors, form: null }))
 
         if (fieldErrors.email || fieldErrors.password) {
             return
@@ -67,7 +67,7 @@ export default function LoginScreen() {
             navigate('/notes', { replace: true })
         } catch (error) {
             console.error('Login error:', error)
-            setError((currentError) => ({
+            setError(currentError => ({
                 ...currentError,
                 form: error instanceof Error ? error : new Error('Login failed'),
             }))
@@ -86,8 +86,8 @@ export default function LoginScreen() {
                 <LoginCredentialsForm
                     email={email}
                     password={password}
-                    onEmailChange={(value) => updateField('email', value, setEmail)}
-                    onPasswordChange={(value) => updateField('password', value, setPassword)}
+                    onEmailChange={value => updateField('email', value, setEmail)}
+                    onPasswordChange={value => updateField('password', value, setPassword)}
                     onFieldBlur={handleFieldBlur}
                     onSubmit={handleSubmit}
                     loading={loading}

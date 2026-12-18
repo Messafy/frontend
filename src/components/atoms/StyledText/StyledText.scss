@@ -13,13 +13,25 @@
     }
 }
 
-.text--color-secondary { color: $color-text-secondary; }
-.text--color-muted { color: $color-text-muted; }
-.text--color-danger { color: $color-danger; }
-.text--color-inherit { color: inherit; }
+.text--color-secondary {
+    color: $color-text-secondary;
+}
+.text--color-muted {
+    color: $color-text-muted;
+}
+.text--color-danger {
+    color: $color-danger;
+}
+.text--color-inherit {
+    color: inherit;
+}
 
-.text--size-small { font-size: $font-size-small; }
-.text--size-body { font-size: $font-size-body; }
+.text--size-small {
+    font-size: $font-size-small;
+}
+.text--size-body {
+    font-size: $font-size-body;
+}
 
 .text--size-display,
 .text--size-h2,
@@ -32,17 +44,31 @@
     letter-spacing: $letter-spacing-display;
 }
 
-.text--size-h2 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, #{$font-size-h2}); }
+.text--size-h2 {
+    font-size: clamp(1.5rem, 1.1rem + 1.8vw, #{$font-size-h2});
+}
 
 .text--size-h1 {
     font-size: clamp(1.625rem, 1.2rem + 2vw, #{$font-size-h1});
     letter-spacing: $letter-spacing-display;
 }
 
-.text--weight-regular { font-weight: $font-weight-regular; }
-.text--weight-medium { font-weight: $font-weight-medium; }
-.text--weight-semibold { font-weight: $font-weight-semibold; }
+.text--weight-regular {
+    font-weight: $font-weight-regular;
+}
+.text--weight-medium {
+    font-weight: $font-weight-medium;
+}
+.text--weight-semibold {
+    font-weight: $font-weight-semibold;
+}
 
-.text--align-start { text-align: start; }
-.text--align-center { text-align: center; }
-.text--align-end { text-align: end; }
+.text--align-start {
+    text-align: start;
+}
+.text--align-center {
+    text-align: center;
+}
+.text--align-end {
+    text-align: end;
+}

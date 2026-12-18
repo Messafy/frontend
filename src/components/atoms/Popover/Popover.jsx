@@ -19,7 +19,9 @@ export default function Popover({
         arrow && 'popover--arrow',
         sheetOnMobile && 'popover--sheet',
         className,
-    ].filter(Boolean).join(' ')
+    ]
+        .filter(Boolean)
+        .join(' ')
 
     function handleKeyDown(event) {
         if (event.key === 'Escape') {

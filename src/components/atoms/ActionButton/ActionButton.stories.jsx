@@ -2,13 +2,13 @@ import { IoAdd, IoPaperPlaneOutline } from 'react-icons/io5'
 import ActionButton from './ActionButton.jsx'
 
 const meta = {
-  title: 'Atoms/ActionButton',
-  component: ActionButton,
-  tags: ['autodocs'],
-  args: { children: 'Button', variant: 'primary', disabled: false },
-  argTypes: {
-    variant: { control: 'select', options: ['primary', 'secondary', 'save', 'ghost', 'icon'] },
-  },
+    title: 'Atoms/ActionButton',
+    component: ActionButton,
+    tags: ['autodocs'],
+    args: { children: 'Button', variant: 'primary', disabled: false },
+    argTypes: {
+        variant: { control: 'select', options: ['primary', 'secondary', 'save', 'ghost', 'icon'] },
+    },
 }
 
 export default meta
@@ -21,6 +21,10 @@ export const Icon = { args: { variant: 'icon', children: null, icon: IoAdd, 'ari
 export const WithIcon = { args: { children: 'Send', icon: IoPaperPlaneOutline } }
 export const Disabled = { args: { disabled: true } }
 export const Compact = {
-  args: { children: 'Save note', icon: IoAdd, variant: 'save', compact: true },
-  parameters: { docs: { description: { story: 'Below 480px only the icon is shown; the label stays available to screen readers.' } } },
+    args: { children: 'Save note', icon: IoAdd, variant: 'save', compact: true },
+    parameters: {
+        docs: {
+            description: { story: 'Below 480px only the icon is shown; the label stays available to screen readers.' },
+        },
+    },
 }

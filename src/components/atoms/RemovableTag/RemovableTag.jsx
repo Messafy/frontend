@@ -1,8 +1,8 @@
-import PropTypes from 'prop-types';
-import './RemovableTag.scss';
-import StyledText from '../StyledText/StyledText.jsx';
-import UiIcon from '../UiIcon/UiIcon.jsx';
-import { LuX } from 'react-icons/lu';
+import PropTypes from 'prop-types'
+import './RemovableTag.scss'
+import StyledText from '../StyledText/StyledText.jsx'
+import UiIcon from '../UiIcon/UiIcon.jsx'
+import { LuX } from 'react-icons/lu'
 
 export default function RemovableTag({ children, onRemove, removeLabel }) {
     return (
@@ -26,4 +26,4 @@ RemovableTag.propTypes = {
     children: PropTypes.node,
     onRemove: PropTypes.func,
     removeLabel: PropTypes.string,
-};
+}

@@ -13,7 +13,9 @@
     padding: $spacing-16 $spacing-12 $spacing-16 $spacing-16;
     overflow: hidden;
     @include popover;
-    box-shadow: $shadow-xl, inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    box-shadow:
+        $shadow-xl,
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
     color: $color-text-primary;
     animation: notification-toast-enter $duration-slow $ease-out-spring;
 

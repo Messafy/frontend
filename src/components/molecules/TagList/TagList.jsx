@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import { Children, useLayoutEffect, useRef, useState } from 'react'
 import RemovableTag from '../../atoms/RemovableTag/RemovableTag.jsx'
 
-export default function TagList ({ children, maxLength = 5 }) {
+export default function TagList({ children, maxLength = 5 }) {
     const tags = Children.toArray(children)
     const candidates = tags.slice(0, maxLength)
     const tagsKey = tags.map(tag => tag.key).join('|')
@@ -60,7 +60,9 @@ export default function TagList ({ children, maxLength = 5 }) {
                 {candidates.map(tag => (
                     <span key={tag.key}>{tag}</span>
                 ))}
-                <span><RemovableTag>+{tags.length}</RemovableTag></span>
+                <span>
+                    <RemovableTag>+{tags.length}</RemovableTag>
+                </span>
             </div>
         </div>
     )

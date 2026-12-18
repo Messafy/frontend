@@ -1,35 +1,33 @@
-import { useId, useState } from 'react';
-import PropTypes from 'prop-types';
-import { LuCheck, LuCircleAlert, LuPlus, LuTag, LuX } from 'react-icons/lu';
-import UiIcon from '../../atoms/UiIcon/UiIcon.jsx';
-import Popover from '../../atoms/Popover/Popover.jsx';
-import TextInput from '../../atoms/TextInput/TextInput.jsx';
-import RemovableTag from '../../atoms/RemovableTag/RemovableTag.jsx';
-import StyledText from '../../atoms/StyledText/StyledText.jsx';
-import './TagListEditor.scss';
+import { useId, useState } from 'react'
+import PropTypes from 'prop-types'
+import { LuCheck, LuCircleAlert, LuPlus, LuTag, LuX } from 'react-icons/lu'
+import UiIcon from '../../atoms/UiIcon/UiIcon.jsx'
+import Popover from '../../atoms/Popover/Popover.jsx'
+import TextInput from '../../atoms/TextInput/TextInput.jsx'
+import RemovableTag from '../../atoms/RemovableTag/RemovableTag.jsx'
+import StyledText from '../../atoms/StyledText/StyledText.jsx'
+import './TagListEditor.scss'
 
 // Mirrors the backend Tag validation: letters, numbers, spaces, hyphens and underscores only.
-const VALID_TAG_PATTERN = /^[\p{L}\p{M}\p{N} _-]+$/u;
+const VALID_TAG_PATTERN = /^[\p{L}\p{M}\p{N} _-]+$/u
 
 export default function TagListEditor({ tags, onAdd, onClose, onRemove, placement = 'above' }) {
-    const [value, setValue] = useState('');
-    const normalizedValue = value.trim();
-    const isDuplicate = tags.some(
-        tag => tag.toLocaleLowerCase() === normalizedValue.toLocaleLowerCase()
-    );
-    const isValid = VALID_TAG_PATTERN.test(normalizedValue);
-    const canAdd = Boolean(normalizedValue) && isValid && !isDuplicate;
-    const feedbackId = useId();
+    const [value, setValue] = useState('')
+    const normalizedValue = value.trim()
+    const isDuplicate = tags.some(tag => tag.toLocaleLowerCase() === normalizedValue.toLocaleLowerCase())
+    const isValid = VALID_TAG_PATTERN.test(normalizedValue)
+    const canAdd = Boolean(normalizedValue) && isValid && !isDuplicate
+    const feedbackId = useId()
 
     function handleSubmit(event) {
-        event.preventDefault();
+        event.preventDefault()
 
         if (!canAdd) {
-            return;
+            return
         }
 
-        onAdd(normalizedValue);
-        setValue('');
+        onAdd(normalizedValue)
+        setValue('')
     }
 
     return (
@@ -76,11 +74,16 @@ export default function TagListEditor({ tags, onAdd, onClose, onRemove, placemen
                         {isDuplicate ? (
                             <>
                                 <UiIcon icon={LuCheck} className='tag-editor__feedback-icon' />
-                                <span><strong>“{normalizedValue}”</strong> is already on this note</span>
+                                <span>
+                                    <strong>“{normalizedValue}”</strong> is already on this note
+                                </span>
                             </>
                         ) : (
                             <>
-                                <UiIcon icon={LuCircleAlert} className='tag-editor__feedback-icon tag-editor__feedback-icon--error' />
+                                <UiIcon
+                                    icon={LuCircleAlert}
+                                    className='tag-editor__feedback-icon tag-editor__feedback-icon--error'
+                                />
                                 <span>Only letters, numbers, spaces, - and _</span>
                             </>
                         )}
@@ -105,7 +108,7 @@ export default function TagListEditor({ tags, onAdd, onClose, onRemove, placemen
                 </section>
             )}
         </Popover>
-    );
+    )
 }
 
 TagListEditor.propTypes = {
@@ -114,4 +117,4 @@ TagListEditor.propTypes = {
     onClose: PropTypes.func.isRequired,
     onRemove: PropTypes.func.isRequired,
     placement: PropTypes.oneOf(['above', 'below']),
-};
+}

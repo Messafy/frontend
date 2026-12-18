@@ -16,7 +16,9 @@
 }
 
 @mixin control-transition {
-    transition: border-color $duration-base ease, box-shadow $duration-base ease;
+    transition:
+        border-color $duration-base ease,
+        box-shadow $duration-base ease;
 }
 
 @mixin ellipsis {
@@ -122,9 +124,7 @@
 }
 
 @mixin grid-overlay($line: rgba(255, 255, 255, 0.02), $size: 40px) {
-    background-image:
-        linear-gradient($line 1px, transparent 1px),
-        linear-gradient(90deg, $line 1px, transparent 1px);
+    background-image: linear-gradient($line 1px, transparent 1px), linear-gradient(90deg, $line 1px, transparent 1px);
     background-size: $size $size;
 }
 

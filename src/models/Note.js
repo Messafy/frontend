@@ -54,8 +54,7 @@ export default class Note {
 
     canChooseVisibility(accountId) {
         if (this.id == null) return true
-        return this.originalType === 'PRIVATE'
-            && (this.ownerId == null || this.ownerId === accountId)
+        return this.originalType === 'PRIVATE' && (this.ownerId == null || this.ownerId === accountId)
     }
 
     canEdit(accountId) {

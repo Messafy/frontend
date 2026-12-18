@@ -5,9 +5,13 @@ import './AuthenticationPageHeader.scss'
 export default function AuthenticationPageHeader({ title, subtitle, titleId }) {
     return (
         <header className='auth-page-header'>
-            <StyledText as='h1' size='h1' weight='semibold' id={titleId}>{title}</StyledText>
+            <StyledText as='h1' size='h1' weight='semibold' id={titleId}>
+                {title}
+            </StyledText>
             {subtitle ? (
-                <StyledText as='p' size='body' color='secondary'>{subtitle}</StyledText>
+                <StyledText as='p' size='body' color='secondary'>
+                    {subtitle}
+                </StyledText>
             ) : null}
         </header>
     )

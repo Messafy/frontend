@@ -9,7 +9,9 @@ export default function SidebarMenuSection({ title, children }) {
     return (
         <div className='sidebar-section' role='group' aria-labelledby={titleId}>
             <div className='sidebar-section__header'>
-                <StyledText as='span' size='small' color='secondary' id={titleId}>{title}</StyledText>
+                <StyledText as='span' size='small' color='secondary' id={titleId}>
+                    {title}
+                </StyledText>
             </div>
             {children}
         </div>

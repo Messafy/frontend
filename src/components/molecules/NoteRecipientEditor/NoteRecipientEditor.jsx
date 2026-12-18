@@ -1,21 +1,33 @@
-import PropTypes from 'prop-types';
-import { IoInformationCircleOutline, IoKeyOutline } from 'react-icons/io5';
-import { LuAtSign } from 'react-icons/lu';
-import UiIcon from '../../atoms/UiIcon/UiIcon.jsx';
-import Popover from '../../atoms/Popover/Popover.jsx';
-import TextInput from '../../atoms/TextInput/TextInput.jsx';
-import './NoteRecipientEditor.scss';
+import PropTypes from 'prop-types'
+import { IoInformationCircleOutline, IoKeyOutline } from 'react-icons/io5'
+import { LuAtSign } from 'react-icons/lu'
+import UiIcon from '../../atoms/UiIcon/UiIcon.jsx'
+import Popover from '../../atoms/Popover/Popover.jsx'
+import TextInput from '../../atoms/TextInput/TextInput.jsx'
+import './NoteRecipientEditor.scss'
 
-export default function NoteRecipientEditor({ publicCode, lockerPassword, onPublicCodeChange, onLockerPasswordChange, onClose }) {
+export default function NoteRecipientEditor({
+    publicCode,
+    lockerPassword,
+    onPublicCodeChange,
+    onLockerPasswordChange,
+    onClose,
+}) {
     function handleKeyDown(event) {
         if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
-            event.preventDefault();
-            onClose();
+            event.preventDefault()
+            onClose()
         }
     }
 
     return (
-        <Popover className='recipient-editor' sheetOnMobile onClose={onClose} aria-label='Note recipient' onKeyDown={handleKeyDown}>
+        <Popover
+            className='recipient-editor'
+            sheetOnMobile
+            onClose={onClose}
+            aria-label='Note recipient'
+            onKeyDown={handleKeyDown}
+        >
             <div className='recipient-editor__field'>
                 <TextInput
                     variant='transparent'
@@ -51,7 +63,7 @@ export default function NoteRecipientEditor({ publicCode, lockerPassword, onPubl
                 <span>Once sent, this note can’t be edited.</span>
             </p>
         </Popover>
-    );
+    )
 }
 
 NoteRecipientEditor.propTypes = {
@@ -60,4 +72,4 @@ NoteRecipientEditor.propTypes = {
     onPublicCodeChange: PropTypes.func.isRequired,
     onLockerPasswordChange: PropTypes.func.isRequired,
     onClose: PropTypes.func.isRequired,
-};
+}

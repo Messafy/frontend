@@ -6,7 +6,20 @@ import UiIcon from '../../atoms/UiIcon/UiIcon.jsx'
 import StyledText from '../../atoms/StyledText/StyledText.jsx'
 import './AccountRegistrationForm.scss'
 
-export default function AccountRegistrationForm({ email, password, confirmPassword, lockerPassword, onEmailChange, onPasswordChange, onConfirmPasswordChange, onLockerPasswordChange, onFieldBlur, onSubmit, loading = false, errors }) {
+export default function AccountRegistrationForm({
+    email,
+    password,
+    confirmPassword,
+    lockerPassword,
+    onEmailChange,
+    onPasswordChange,
+    onConfirmPasswordChange,
+    onLockerPasswordChange,
+    onFieldBlur,
+    onSubmit,
+    loading = false,
+    errors,
+}) {
     return (
         <form className='register-form' noValidate aria-busy={loading} onSubmit={onSubmit}>
             <FormField
@@ -54,7 +67,12 @@ export default function AccountRegistrationForm({ email, password, confirmPasswo
             />
 
             <FormField
-                label={<><UiIcon icon={IoShieldCheckmarkOutline} className='register-form__locker-icon' />Locker password</>}
+                label={
+                    <>
+                        <UiIcon icon={IoShieldCheckmarkOutline} className='register-form__locker-icon' />
+                        Locker password
+                    </>
+                }
                 description='Keep your locker password safe. You’ll need it to receive shared notes from other people.'
                 hint='8–64 characters, no spaces'
                 type='password'

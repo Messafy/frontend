@@ -1,0 +1,8 @@
+dist
+storybook-static
+public
+package-lock.json
+*.md
+.github
+.claude
+.mcp.json

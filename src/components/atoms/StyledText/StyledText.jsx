@@ -26,7 +26,9 @@ export default function StyledText({
         weight && `text--weight-${weight}`,
         align && `text--align-${align}`,
         className,
-    ].filter(Boolean).join(' ')
+    ]
+        .filter(Boolean)
+        .join(' ')
 
     return (
         <Element className={classes} {...rest}>

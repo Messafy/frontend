@@ -14,7 +14,10 @@ body {
     font-weight: $font-weight-regular;
     line-height: $line-height-body;
     letter-spacing: $letter-spacing-body;
-    font-feature-settings: 'cv01' 1, 'ss03' 1, 'zero' 1;
+    font-feature-settings:
+        'cv01' 1,
+        'ss03' 1,
+        'zero' 1;
 }
 
 ::selection {

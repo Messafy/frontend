@@ -48,7 +48,9 @@ $pin-size: $spacing-28;
         z-index: 1;
         color: $color-text-muted;
         opacity: 0.8;
-        transition: color $duration-base ease, background-color $duration-base ease;
+        transition:
+            color $duration-base ease,
+            background-color $duration-base ease;
 
         &:hover,
         &:focus-visible {

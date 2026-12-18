@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types'
 import './MultilineTextInput.scss'
 
-export default function MultilineTextInput ({ ...props }) {
+export default function MultilineTextInput({ ...props }) {
     return (
         <textarea
             className='textarea'

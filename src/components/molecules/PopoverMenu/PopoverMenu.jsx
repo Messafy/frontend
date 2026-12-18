@@ -82,14 +82,16 @@ export default function PopoverMenu({
 }
 
 PopoverMenu.propTypes = {
-    items: PropTypes.arrayOf(PropTypes.shape({
-        id: PropTypes.string,
-        type: PropTypes.oneOf(['item', 'separator']),
-        label: PropTypes.node,
-        icon: PropTypes.elementType,
-        selected: PropTypes.bool,
-        className: PropTypes.string,
-    })).isRequired,
+    items: PropTypes.arrayOf(
+        PropTypes.shape({
+            id: PropTypes.string,
+            type: PropTypes.oneOf(['item', 'separator']),
+            label: PropTypes.node,
+            icon: PropTypes.elementType,
+            selected: PropTypes.bool,
+            className: PropTypes.string,
+        }),
+    ).isRequired,
     onSelect: PropTypes.func.isRequired,
     onClose: PropTypes.func.isRequired,
     label: PropTypes.string.isRequired,

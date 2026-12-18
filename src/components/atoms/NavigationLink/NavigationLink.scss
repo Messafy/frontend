@@ -8,7 +8,9 @@
     color: $color-link;
     text-decoration: none;
     cursor: pointer;
-    transition: color $duration-slow ease, box-shadow $duration-slow ease;
+    transition:
+        color $duration-slow ease,
+        box-shadow $duration-slow ease;
 
     @media (hover: hover) {
         &:hover {

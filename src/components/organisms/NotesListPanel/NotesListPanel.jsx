@@ -16,16 +16,26 @@ import { MODIFIER_LABEL, getShortcutKey } from '../../../utils/noteShortcuts.js'
 
 const SEARCH_SHORTCUT_KEY = 'k'
 
-function NotesListPanel({ title, notes, selectedNoteId, accountId, onSelectNote, onCreateNote, onTogglePin, onOpenNavigation }) {
+function NotesListPanel({
+    title,
+    notes,
+    selectedNoteId,
+    accountId,
+    onSelectNote,
+    onCreateNote,
+    onTogglePin,
+    onOpenNavigation,
+}) {
     const [searchQuery, setSearchQuery] = useState('')
     const searchRef = useRef(null)
     const [visibleCount, setVisibleCount] = useState(5)
     const normalizedQuery = searchQuery.trim().toLowerCase()
     const visibleNotes = normalizedQuery
         ? notes.filter(note =>
-            [note.title, note.content, ...(note.tags ?? [])]
-                .some(value => String(value).toLowerCase().includes(normalizedQuery))
-        )
+              [note.title, note.content, ...(note.tags ?? [])].some(value =>
+                  String(value).toLowerCase().includes(normalizedQuery),
+              ),
+          )
         : notes
     const notesToRender = visibleNotes.slice(0, visibleCount)
     const hasMoreNotes = notesToRender.length < visibleNotes.length
@@ -73,12 +83,7 @@ function NotesListPanel({ title, notes, selectedNoteId, accountId, onSelectNote,
                             {noteCountLabel}
                         </StyledText>
                     </div>
-                    <ActionButton
-                        icon={IoAdd}
-                        className='note-list__new-note-button'
-                        compact
-                        onClick={onCreateNote}
-                    >
+                    <ActionButton icon={IoAdd} className='note-list__new-note-button' compact onClick={onCreateNote}>
                         New Note
                     </ActionButton>
                 </div>
@@ -120,7 +125,11 @@ function NotesListPanel({ title, notes, selectedNoteId, accountId, onSelectNote,
                                 <StyledText as='p' size='body' color='secondary'>
                                     No notes match “{searchQuery.trim()}”.
                                 </StyledText>
-                                <ActionButton variant='ghost' className='note-list__clear-search' onClick={() => setSearchQuery('')}>
+                                <ActionButton
+                                    variant='ghost'
+                                    className='note-list__clear-search'
+                                    onClick={() => setSearchQuery('')}
+                                >
                                     Clear search
                                 </ActionButton>
                             </>
@@ -136,7 +145,7 @@ function NotesListPanel({ title, notes, selectedNoteId, accountId, onSelectNote,
                         )}
                     </div>
                 )}
-                {notesToRender.map((note) => (
+                {notesToRender.map(note => (
                     <NoteCard
                         key={note.id}
                         selected={note.id === selectedNoteId}
